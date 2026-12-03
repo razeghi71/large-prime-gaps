@@ -18,6 +18,7 @@ authors:
     orcid: "https://orcid.org/0009-0005-1046-1155"
 repository-code: "https://github.com/razeghi71/large-prime-gaps"
 version: 1.0.0
+doi: 10.5281/zenodo.24784855
 license: Apache-2.0
 keywords:
   - Lean 4

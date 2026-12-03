@@ -1,5 +1,7 @@
 # Gaps between integers with a large prime factor
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24784855.svg)](https://doi.org/10.5281/zenodo.24784855)
+
 This repository contains the paper *Gaps between integers with a large prime factor*
 (M. Razeghi, [`paper/paper.pdf`](paper/paper.pdf)) and a complete Lean 4 / Mathlib formalization
 of its results. The Lean files prove every result proved in the paper, assuming only three
