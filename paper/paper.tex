@@ -182,7 +182,7 @@ $\log l\ge5\log_2m$ and $l\le m^{1/3}$, then
 \]
 \end{corollary}
 
-\subsection{History}
+\subsection{History}\label{sec:history}
 Sylvester's theorem \cite{Sylvester} gives $f(k)\le k$. Erdős \cite{Erdos55} proved
 $f(k)<c\,k/\log k$. He also derived $f(k)\gg\log k\log_2k\log_4k/(\log_3k)^2$ from Rankin's
 theorem on prime gaps \cite{Rankin38}, and suggested $f(k)=(1+o(1))(\log k)^2$. The upper bound
@@ -207,6 +207,11 @@ interpolation determinant, see below\\
 \bottomrule
 \end{tabular}
 \end{center}
+
+The improvement is asymptotic only. Ignoring the implied constants, the main term of our bound is
+smaller than Shorey's only when $(\log_2k)^{1/3}\log_2k<(\log k)^{1/3}\log_3k$, that is for
+$\log k\gtrsim151$, or $k\gtrsim10^{66}$. For smaller $k$ Shorey's main term is the smaller one.
+This comparison of main terms is a heuristic remark; it is not formalised and not used.
 
 We have not read \cite{Ramachandra70,Tijdeman72,RamachandraShorey73}; their bounds are quoted from
 \cite[\S1.2]{ST07} and \cite{Shorey74}. Hildebrand and Tenenbaum \cite[p.~466]{HT93} say of
@@ -1157,8 +1162,8 @@ instead of $(h-1)^{3/2}\le x$; the remaining $x\le2h^{3/2}$ lie in range I, so t
 argument is unchanged. The functions $\fSh$, $\fE$ take values in
 $\mathbb N\cup\{\infty\}$, so finiteness is part of Corollary~\ref{cor:F}(a) in Lean.
 
-\emph{Not formalised:} the statements marked as heuristic (the comparisons in
-Section~\ref{sec:overview}, the optimality of the crossing and the effect of Matveev's bound in
+\emph{Not formalised:} the statements marked as heuristic (the comparison with Shorey's bound in
+Section~\ref{sec:history}, the comparisons in Section~\ref{sec:overview}, the optimality of the crossing and the effect of Matveev's bound in
 Remark~\ref{rem:limit}); the deduction ``no choice of switching point improves the order'' in
 Remark~\ref{rem:limit}, which is argued in the text; the bound
 $c_{\mathrm{ST}}h\ell L_2/\log L_2\le3c_{\mathrm{ST}}\,g$ and the full bound

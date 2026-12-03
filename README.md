@@ -232,6 +232,7 @@ The complete table, with every numbered statement and every number of §5.3 and 
 | §1.1: `f_Sh(113) = 12`, `f_E(113) = 14` from `f_E(126) = 12` | `shoreyGap_113_of_table`, `erdosGap_113_of_table` |
 | §1.1: `p − k ≪ k^{0.525}` | not formalised (not used) |
 | §1.4: overview comparisons | not formalised: heuristic remarks |
+| §1.3: crossover with Shorey's bound at `k ≈ 10^66` | not formalised: heuristic remark |
 
 ### Deviations of the Lean proofs from the paper's proofs
 

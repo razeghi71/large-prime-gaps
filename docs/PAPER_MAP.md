@@ -116,4 +116,5 @@ Defined in `Defs.lean` unless another file is given.
 | `f_Sh(113) = 12`, `f_E(113) = 14` from the table value `f_E(126) = 12` | `shoreyGap_113_of_table`, `erdosGap_113_of_table` |
 | `p − k ≪ k^{0.525}` | not formalised (consequence of Theorem 5.1, not used) |
 | §1.4 overview comparisons (`≍`, exponent comparison) | not formalised: heuristic remarks |
+| §1.3: crossover with Shorey's bound at `k ≈ 10^66` | not formalised: heuristic remark |
 | Range II via Jutila, range IV via Langevin + Rosser | not formalised: alternatives, not used |
