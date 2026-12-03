@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (with the Mathlib cache)
+        uses: leanprover/lean-action@v1
+
+      - name: Verify (build, axiom audit, forbidden keywords)
+        run: scripts/verify.sh
+
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tectonic
+        uses: wtfjoke/setup-tectonic@v3
+
+      - name: Build the paper
+        run: make -C paper

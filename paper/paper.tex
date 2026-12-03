@@ -1,0 +1,1310 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{theoremA}{Theorem}
+\renewcommand{\thetheoremA}{A}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\sff}{\operatorname{sf}}
+\newcommand{\Vd}{\mathcal{V}}
+\newcommand{\Pk}{\mathcal{P}}
+\newcommand{\fSh}{f_{\mathrm{Sh}}}
+\newcommand{\fE}{f_{\mathrm{E}}}
+\newcommand{\vlo}{\underline{v}}
+\newcommand{\vhi}{\overline{v}}
+\newcommand{\dmax}{\bar d}
+
+\begin{document}
+
+\raggedbottom
+\title[Gaps between integers with a large prime factor]{Gaps between integers with a large
+prime factor: an improvement of a bound of Shorey (1974)}
+
+\author{Mohammad Razeghi}
+\address{Independent researcher, Norway}
+\email{razeghi71@gmail.com}
+\urladdr{https://orcid.org/0009-0005-1046-1155}
+
+\begin{abstract}
+Let $\fSh(k)$ be the largest gap between consecutive integers that have a prime factor
+exceeding $k$, and let $\fE(k)$ be Erdős's variant: the least $f$ such that any $f$
+consecutive integers greater than $k$ contain one with a prime factor greater than $k$. In 1974
+Shorey proved $\fSh(k)\ll k\log_3k/(\log k\log_2k)$. The 2007 survey of Shorey and Tijdeman
+states that no further progress had been made since 1974. Their 2016 survey still lists Shorey's
+estimate as the best available lower bound for the largest prime factor of a product of
+consecutive integers in the relevant range. We show
+\[
+  \fSh(k),\ \fE(k)\ \ll\ \frac{k(\log_2k)^{1/3}}{(\log k)^{4/3}} .
+\]
+This follows from a bound on prime factors of blocks: for $h$ large and every $x>h$, the largest
+prime factor of $x(x+1)\cdots(x+h-1)$ is at least
+$\min\bigl(x,\,c\,h(\log h)^{4/3}(\log_2h)^{-1/3}\bigr)$.
+
+The proof combines published estimates with one new ingredient, Theorem~A. The published
+estimates are primes in short intervals, Sander's exponential-sum bound, and a corollary of
+Shorey and Tijdeman from 1976 based on linear forms in logarithms. Theorem~A bounds the number of
+primes $p$ whose $\kappa$-th power divides an element of a short block, using up to
+$N\approx\log m/\log l$ nodes at once and with constants uniform in $\kappa$ and $N$. Its proof
+uses a rational interpolation determinant $\det[v_i^\alpha\mid a_iv_i^\gamma]$, in the tradition of
+Halberstam--Roth, Ramachandra and Huxley.
+
+We give a complete proof of Theorem~A. It is new; its proof has been checked in the proof
+assistant Lean, but no human expert has refereed it yet. The main result follows from
+Theorem~A and the published results cited. We claim no priority.
+\end{abstract}
+
+\subjclass[2020]{Primary 11N25; Secondary 11N05, 11J86, 11B65}
+\keywords{greatest prime factor, consecutive integers, smooth numbers, Sylvester's theorem,
+interpolation determinants}
+
+\maketitle
+
+\section*{Disclosure}
+This paper, including its proofs, literature search and numerical checks, was produced with the
+AI system Claude (Anthropic) under the author's direction. \textbf{No human expert has checked
+the mathematics yet.} Every result proved in this paper is formalised in the proof assistant
+Lean~4 (Section~\ref{sec:lean}): Theorem~\ref{thm:A} and its lemmas with no hypotheses beyond
+Lean's standard axioms, and Theorem~\ref{thm:F} and Corollary~\ref{cor:F} with the three published
+inputs of Section~\ref{sec:inputs} as explicit hypotheses. Section~\ref{sec:remarks} lists what a
+referee should check. The author takes full responsibility for the content.
+
+\section{Introduction}
+
+\subsection{The gap function}\label{sec:intro-gap}
+For an integer $k\ge2$ let $n_1<n_2<\cdots$ be the positive integers that have a prime factor
+$>k$. Shorey \cite[Thm.~3]{Shorey74} considered
+\[
+  \fSh(k)=\max_{i\ge1}\,(n_{i+1}-n_i).
+\]
+Erdős \cite{Erdos55} defined $\fE(k)$ as ``the least integer so that the product of $f(k)$
+consecutive integers, each greater than $k$ always contains a prime greater than $k$''. This is
+the function of Erdős Problem \#961 \cite{EP961}, which goes back to \cite{Erdos76}. Problem \#683
+\cite{EP683} asks whether $P\bigl(\binom nk\bigr)\ge\min(n-k+1,k^{1+c})$; the site calls it
+``essentially equivalent'' to \#961.
+
+The two functions are not equal. Erdős's version also counts the run $k+1,\dots,p-1$ below the
+least prime $p>k$, and $n_1=p$, so
+\[
+  \fE(k)=\max\bigl(\fSh(k),\,p-k\bigr).
+\]
+For example, $\fE(113)\ge14$, because none of the $13$ integers $114,\dots,126$ below the prime
+$127$ has a prime factor $>113$. Also $\fSh(113)\ge12$, because $199$ and $211$ are prime and
+$200,\dots,210$ are $113$-smooth. There is no prime in $(113,126]$, so $\fSh(113)=\fSh(126)$, and
+since $127$ is prime, $\fE(126)=\fSh(126)$. The published table
+\cite{BauerBennett,Najman,OEIS} gives $\fE(113)=14$, $\fE(114)=13$ and $\fE(115)=\dots=\fE(126)=12$;
+with the value $\fE(126)=12$ the facts above give $\fSh(113)=12$ and $\fE(113)=14$. The identity
+for $\fE$, the two lower bounds and this deduction are checked in Lean (Section~\ref{sec:lean});
+the table value is quoted, not checked. Since $p-k\ll k^{0.525}$ \cite[Thm.~1]{BHP01}, the two
+functions satisfy the same upper bounds of the size considered here. We write $f(k)$ when a
+statement holds for both.
+
+\subsection{Main results}
+Throughout, $\log$ is the natural logarithm and $\log_j$ its $j$-fold iterate. For $n\ge1$ let
+$P(n)$ be the largest prime factor of $n$ (with $P(1)=1$), and for integers $h\ge1$ and $x\ge1$ put
+\[
+  P(x,h)=P\bigl(x(x+1)\cdots(x+h-1)\bigr).
+\]
+
+\begin{theorem}\label{thm:F}
+There are absolute constants $c>0$ and $h_0$ with the following property. For all integers $h\ge h_0$ and $x>h$,
+\[
+  P(x,h)\ \ge\ \min\Bigl(x,\ c\,\frac{h(\log h)^{4/3}}{(\log_2h)^{1/3}}\Bigr).
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:F}
+There are absolute constants $C$, $c>0$ and $k_0$ such that for
+$k\ge k_0$:
+\begin{enumerate}
+\item[(a)] every $\lceil Ck(\log_2k)^{1/3}(\log k)^{-4/3}\rceil$ consecutive integers greater than
+$k$ include a multiple of a prime greater than $k$; hence
+\[
+  \fSh(k)\ll\frac{k(\log_2k)^{1/3}}{(\log k)^{4/3}}\quad\text{and}\quad
+  \fE(k)\ll\frac{k(\log_2k)^{1/3}}{(\log k)^{4/3}};
+\]
+\item[(b)] for every $n\ge2k$,
+\(
+  P\bigl(\binom nk\bigr)\ge\min\bigl(n-k+1,\ c\,k(\log k)^{4/3}(\log_2k)^{-1/3}\bigr).
+\)
+\end{enumerate}
+\end{corollary}
+
+Part~(b) bears on Problem \#683, whose page quotes only $P\bigl(\binom nk\bigr)\gg k\log k$.
+
+Theorem~\ref{thm:A} is proved in Sections~\ref{sec:det}--\ref{sec:count} of this paper.
+Theorem~\ref{thm:A} is also formalised in Lean (Section~\ref{sec:lean}). It has not yet been
+refereed by a human expert.
+
+For integers $2\le l<m$ let $B=(m-l,m]\cap\Z$ be the block of the $l$ integers ending at $m$, and
+put $P(B)=P\bigl(\prod_{b\in B}b\bigr)$.
+
+\begin{theoremA}\label{thm:A}
+Let $0<\varepsilon\le\frac1{10}$, let $m\ge16$ and $2\le l<m$ be integers, and put
+\[
+  K=\frac{\log m}{\log l},\qquad \beta=\frac{\log_2m}{\log l},\qquad
+  N=\Bigl\lfloor\frac{\log m}{1+(1+2\beta)\log l}\Bigr\rfloor,\qquad
+  \Lambda=\log\frac{2e^2\log m}{\varepsilon}.
+\]
+Assume
+\[
+  l\ge\frac{4(\log m)^2\log_2m}{\varepsilon}\qquad\text{and}\qquad N\ge2
+\]
+(the latter implies $K>2$). Then, with $s=K-N$ and
+\[
+  J^*=\Bigl\lceil s+2+\frac{2K\log(2K)}{\log l}+\Bigl(\frac{2K^2\Lambda+4}{\log l}\Bigr)^{1/2}
+  \Bigr\rceil
+  \ \le\ 6+K\Bigl(4\beta+\frac1{\log l}+\Bigl(\frac{2\Lambda}{\log l}\Bigr)^{1/2}\Bigr),
+\]
+we have
+\[
+  P(B)\ >\ \Bigl(1-3\varepsilon-\frac1K-\frac4{\log l}\Bigr)\frac{l\log m}{J^*\log4}.
+\]
+\end{theoremA}
+
+\begin{corollary}\label{cor:Aasym}
+There is an absolute constant $c_0>0$ with the following property. If $\log l\ge60$,
+$\log l\ge5\log_2m$ and $l\le m^{1/3}$, then
+\[
+  P(B)\ \ge\ c_0\min\Bigl(l\log m,\ \frac{l(\log l)^{3/2}}{(\log_2m)^{1/2}}\Bigr).
+\]
+\end{corollary}
+
+\subsection{History}
+Sylvester's theorem \cite{Sylvester} gives $f(k)\le k$. Erdős \cite{Erdos55} proved
+$f(k)<c\,k/\log k$. He also derived $f(k)\gg\log k\log_2k\log_4k/(\log_3k)^2$ from Rankin's
+theorem on prime gaps \cite{Rankin38}, and suggested $f(k)=(1+o(1))(\log k)^2$. The upper bound
+was improved as follows.
+
+\begin{center}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+\toprule
+upper bound for $f(k)$ & source & method \\
+\midrule
+$k$ & Sylvester 1892 \cite{Sylvester} & elementary\\
+$(3+o(1))\,k/\log k$ & Erdős 1955 \cite{Erdos55} (constant as quoted in \cite{ST07}) &
+elementary, primes in short intervals\\
+$(1+o(1))\,k/\log k$ & Ramachandra 1970 \cite{Ramachandra70} & not read; see text\\
+$(\tfrac12+o(1))\,k/\log k$ & Tijdeman 1972 \cite{Tijdeman72} & not read; see text\\
+$\frac{k}{\log k}\bigl(\frac{\log_4k}{\log_3k}\bigr)^{1/2}$ & Ramachandra--Shorey 1973
+\cite{RamachandraShorey73} & linear forms in logarithms\\[2pt]
+$\frac{k\log_3k}{\log k\,\log_2k}$ & Shorey 1974 \cite[Thm.~3]{Shorey74} & linear forms in
+logarithms and Jutila's exponential sums \cite{Jutila74}\\[2pt]
+$\frac{k(\log_2k)^{1/3}}{(\log k)^{4/3}}$ & this paper (via Theorem~\ref{thm:A}) &
+interpolation determinant, see below\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+We have not read \cite{Ramachandra70,Tijdeman72,RamachandraShorey73}; their bounds are quoted from
+\cite[\S1.2]{ST07} and \cite{Shorey74}. Hildebrand and Tenenbaum \cite[p.~466]{HT93} say of
+these and related results: ``Some of these results have been obtained using an elementary method
+of Halberstam \& Roth (1951) for bounding gaps between consecutive $k$-free numbers, while others
+rely on deep estimates for linear forms in logarithms obtained by Baker's method.'' We cannot say
+which applies to \cite{Ramachandra70,Tijdeman72}. The Halberstam--Roth method was applied to this
+problem by Ramachandra \cite{Ramachandra71}; see Remark~\ref{rem:predecessors}.
+
+Shorey and Tijdeman wrote in 2007 \cite[\S1.2]{ST07}, after quoting \cite{Shorey74}: ``No further
+progress seems to have been made since 1974.'' They conjectured $f(k)=O((\log k)^2)$. Later
+accounts still quote Shorey's bound as the best known:
+\begin{itemize}
+\item Hildebrand--Tenenbaum \cite[p.~466]{HT93}: ``the strongest result being Shorey's bound'';
+\item Granville \cite[\S5.1]{Granville08};
+\item Bauer--Bennett \cite{BauerBennett};
+\item Problem \#961 \cite{EP961}, as edited in 2026, which attributes Shorey's bound to Jutila
+and to Ramachandra--Shorey. Problem \#683
+\cite{EP683} quotes only Erdős's $P\bigl(\binom nk\bigr)\gg k\log k$.
+\end{itemize}
+Shorey \cite[p.~366]{Shorey74} remarked that a sharper estimate for linear forms in logarithms
+would give $f(k)\ll k(\log k)^{-1-\delta}$.
+
+Shorey's bound is a consequence of a lower bound for $P(x,h)$. The survey \cite[\S3.2]{ST16}
+lists the best available lower bounds for $P(x,h)$ in each range of $x$. The bottleneck for
+$f(k)$ in 1974 was the range
+\[
+  \exp\bigl((\log h)^{3/2-o(1)}\bigr)<x\le\exp\exp\bigl((\log_2h)^3/(\log_3h)^2\bigr).
+\]
+There Shorey's bound $P(x,h)\gg h\log h\log_2h/\log_3h$ is listed as best available.
+
+\begin{remark}[predecessors]\label{rem:predecessors}
+Halberstam and Roth \cite{HalberstamRoth} bounded gaps between $k$-free numbers by counting the
+integers of a short interval divisible by a large $k$-th power; we have not read their paper.
+
+Ramachandra \cite[\S2]{Ramachandra71} applied this to $P(u,k)$. His Theorem~1, ``implicitly
+contained in the work of Halberstam and Roth'', bounds the number $I$ of integers in $(u,u+k]$
+divisible by the $l_1$-th power of a prime $>k$:
+\[
+  I=O_\varepsilon\bigl(U(u/k)^{1/(2l_1-1)}16^{(1+\varepsilon)l_1}\bigr),
+\]
+where $U$ is the maximal number of divisors. The bound is explicit in $l_1$. His Theorem~B
+improves the constant in $P(u,k)\ge(c+o(1))k\log k$ from $1$ to $2$ outside a range of $u$. The
+proof rests on a two-point Padé identity $(1-z)^{2l_1-1}=P(z)-z^{l_1}Q(z)$ \cite[Lemma~1]{Ramachandra71},
+applied to pairs of primes.
+
+As we read it, (and this is our own estimate, not a statement in \cite{Ramachandra71}), the bound
+for $I$ is below the trivial one only when
+$l_1\gtrsim\log u/(2\log k)$, i.e.\ for exponents above about half of $K=\log u/\log k$. This is
+consistent with its giving an improvement of the constant only. Theorem~\ref{thm:A}, in contrast,
+compares up to $N\approx K$ nodes at once and controls all exponents $\kappa>J^*$, where
+$J^*=o(K)$ when $\log l/\log_2m\to\infty$.
+
+The determinant of Section~\ref{sec:det} is the multipoint Padé (rational interpolation) version of
+the same idea. For four points it is Huxley's determinant $\det[af(a),f(a),a,1]$
+\cite[Lemma~3.2]{Huxley00}. Huxley remarks that ``to extend our results to larger $Q$ we need Padé
+approximants of higher degree'' \cite[p.~203]{Huxley00}. See also Huxley--Sargos
+\cite{HuxleySargos95}, whose constants depend on the order. Filaseta--Trifonov
+\cite{FilasetaTrifonov96} is a related result known to us only through the statement quoted in a
+later survey, where the constants depend on the order and on the exponent. Konyagin \cite{Konyagin99}
+proved a uniform count of near-integer values of smooth functions, which we know only through
+secondary sources.
+
+What Theorem~\ref{thm:A} needs is uniformity both in $\kappa$ and in the number $N\approx\log
+m/\log l$ of nodes. We did not find it in the sources we read; the sources we did not read are
+listed in Section~\ref{sec:remarks}.
+\end{remark}
+
+\subsection{Proof overview}\label{sec:overview}
+
+\emph{How the results fit together.} Theorem~\ref{thm:A} is the only new ingredient; its proof
+(Sections~\ref{sec:prelim}--\ref{sec:count}) runs as follows.
+\begin{enumerate}
+\item Lemmas~\ref{lem:kummer} and~\ref{lem:elem} give the mass inequality,
+Proposition~\ref{prop:mass}: if few primes $p$ have a high power $p^\kappa$ dividing an element
+of the block, then $P(B)$ is large.
+\item Lemmas~\ref{lem:schur} and~\ref{lem:integral} give the determinant bound,
+Theorem~\ref{thm:R}.
+\item Theorem~\ref{thm:R} gives the spacing of such primes and hence the count,
+Theorem~\ref{thm:R2}.
+\item Proposition~\ref{prop:mass} and Theorem~\ref{thm:R2} give Theorem~\ref{thm:A}, and
+Theorem~\ref{thm:A} gives Corollary~\ref{cor:Aasym}.
+\end{enumerate}
+Theorem~\ref{thm:F} splits the range $x>h$ into four parts (Section~\ref{sec:F}), each handled by
+one input:
+\begin{itemize}
+\item[(I)] $x\le2h^{3/2}$: primes in short intervals \cite[Thm.~1]{BHP01};
+\item[(II)] $\log x\le(\log h)^{4/3}+1$: Sander's estimate \cite[Thm.~1]{Sander94}, or Jutila's
+\cite{Jutila74} as quoted by Sander;
+\item[(III)] $\log_2x\le(\log h)^{1/3}(\log_2h)^{2/3}$: Theorem~\ref{thm:A};
+\item[(IV)] larger $x$: a corollary of Shorey and Tijdeman \cite[p.~188]{ST76} based on linear forms
+in logarithms. Alternatively Langevin \cite[Thm.~3]{Langevin76}, which gives an explicit
+constant.
+\end{itemize}
+
+\emph{Where the exponent $4/3$ comes from.} The exponent $4/3$ comes from where two bounds cross. Heuristically, Theorem~\ref{thm:A} and
+\cite{ST76} give, respectively,
+\[
+  \asymp\frac{h(\log h)^{3/2}}{(\log_2x)^{1/2}}\qquad\text{and}\qquad
+  \asymp\frac{h\log h\log_2x}{\log_3x},
+\]
+and these cross at $\log_2x\asymp(\log h)^{1/3}(\log_2h)^{2/3}$. The precise statements are in
+Remark~\ref{rem:limit}; the proof does not use this comparison.
+
+\emph{On the range-IV input.} The surveys \cite[\S1.1]{ST07} and \cite[\S3.2]{ST16} do not list
+\cite{ST76} or \cite{Langevin76} among the bounds for $P(x,h)$. Above Shorey's range they list
+Ramachandra's $h\log h(\log_2x/\log_2h)^{1/2}$ and, for very large $x$, $h\log_2x$. A heuristic
+comparison, not used in the proof: with $\ell=\log h$ and $L_2=\log_2x$, the bounds
+$h\ell(L_2/\log\ell)^{1/2}$ and $h\ell^{3/2}/L_2^{1/2}$ are equal at $L_2=(\ell\log\ell)^{1/2}$,
+where both are $h\ell^{5/4}(\log\ell)^{-1/4}$. So with only these survey-listed bounds the
+switch would be at $\log_2x\approx(\log h)^{1/2}$, giving exponent $5/4$ in place of $4/3$. The
+stronger bound of
+\cite{ST76} is restated in full strength in Part~3 of \cite{ST07} (preprint, p.~8), for products
+of polynomial values.
+
+\emph{Why Theorem~\ref{thm:A} is needed.} Without Theorem~\ref{thm:A}, the best available bounds near
+$\log_2x\approx(\log_2h)^3/(\log_3h)^2$ \cite[\S3.2]{ST16} are of order $h\log h\log_2h/\log_3h$,
+and this is what limits \cite{Shorey74}. The range-IV bound of \cite{ST76} does not help there.
+This is consistent with the absence of progress since 1974.
+
+\emph{Status of the claims.} The result rests on Theorem~\ref{thm:A}, which is new, Lean-checked and not yet
+refereed by a human expert, and on the published theorems quoted in Section~\ref{sec:inputs}.
+Of these we read the statements, not the proofs.
+
+\subsection{Notation}\label{sec:notation}
+The following symbols keep one meaning throughout the paper.
+\begin{center}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
+\toprule
+symbol & meaning\\
+\midrule
+$\log$, $\log_j$ & natural logarithm, its $j$-fold iterate\\
+$p$ & always a prime\\
+$P(n)$, $P(x,h)$ & largest prime factor of $n$; $P(x(x+1)\cdots(x+h-1))$\\
+$\fSh(k)$, $\fE(k)$, $f(k)$ & Shorey's and Erdős's gap functions; $f$ when a statement holds for
+both\\
+$\theta(x)$, $\pi(x)$ & $\sum_{p\le x}\log p$ and $\#\{p\le x\}$\\
+$v_p$ & the $p$-adic valuation\\
+$\sff(n)$ & superfactorial $\prod_{j=0}^{n}j!$, with $\sff(0)=1$\\
+$\Vd(x)$ & Vandermonde product $\prod_{0\le j<i<n}(x_i-x_j)$ of distinct reals $x_0,\dots,x_{n-1}$\\
+$l<m$, $B$, $P(B)$ & block $B=(m-l,m]\cap\Z$ of $l$ integers, $P(B)=P(\prod_{b\in B}b)$\\
+$K$, $\beta$, $\Lambda$, $J^*$, $s$ & parameters of Theorem~\ref{thm:A}\\
+$\Pk_\kappa$, $N_\kappa^{\le Y}$ & primes $p>l$ with $p^\kappa$ dividing an element of $B$; their
+number in $(l,Y]$ (Section~\ref{sec:prelim})\\
+$N$ & number of interpolation nodes: $\lfloor\log m/(1+(1+2\beta)\log l)\rfloor$ in
+Theorem~\ref{thm:A}, $r_0+r_1$ in Sections~\ref{sec:det}--\ref{sec:count}\\
+$\ell$, $g$, $L_2^*$, $L_2$ & $\log h$, $h\ell^{4/3}(\log\ell)^{-1/3}$,
+$\ell^{1/3}(\log\ell)^{2/3}$, and $\log_2$ of the block position (Section~\ref{sec:F})\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Elementary lemmas and the mass inequality}\label{sec:prelim}
+
+Fix integers $2\le l<m$ and $B=(m-l,m]\cap\Z$, so that $\prod_{b\in B}b=l!\binom ml$. For $\kappa\ge1$
+let
+\[
+  \Pk_\kappa=\{p>l:\ p^\kappa\text{ divides some }b\in B\},\qquad
+  N_\kappa^{\le Y}=\#\bigl(\Pk_\kappa\cap(l,Y]\bigr).
+\]
+
+\begin{lemma}\label{lem:kummer}
+\begin{enumerate}
+\item[(a)] For a prime $p>l$ and $\kappa\ge1$: $p\in\Pk_\kappa$ iff $p^\kappa\mid\binom ml$ iff
+$m\bmod p^\kappa<l$. In particular $v_p\bigl(\binom ml\bigr)=\#\{\kappa\ge1:p\in\Pk_\kappa\}$, and
+$p\in\Pk_\kappa$ implies $p^\kappa\le m$, hence $\kappa<K=\log m/\log l$.
+\item[(b)] $\sum_{p\le l}v_p\bigl(\binom ml\bigr)\log p\le\pi(l)\log m$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) A prime $p>l$ does not divide $l!$ and divides at most one element of $B$, since two elements
+differ by less than $l$. So $v_p\binom ml=v_p(b)$ for the unique $b\in B$ divisible by $p$, if it
+exists. An element of $B$ is divisible by $p^\kappa$ iff $m\bmod p^\kappa\le l-1$; this uses
+$m\ge l$, and if $p^\kappa>m$ then $m\bmod p^\kappa=m\ge l$. Finally $p^\kappa\le m$ and $p>l$ give
+$\kappa<K$.
+
+(b) By Kummer's theorem $p^{v_p(\binom ml)}\le m$ for every prime $p$ (the exponent is the number
+of carries when adding $l$ and $m-l$ in base $p$, and each carry corresponds to a power of $p$
+that is at most $m$). Sum over $p\le l$.
+\end{proof}
+
+\begin{lemma}\label{lem:elem}
+\begin{enumerate}
+\item[(a)] $\theta(x)\le x\log4$ for $x\ge1$, and $\pi(x)\le4x/\log x$ for $x\ge2$.
+\item[(b)] $\binom ml\ge(m/l)^l$.
+\item[(c)] $\log\sff(n)\ge\frac{n^2}2\log n-\frac34n^2$ for $n\ge1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The bound $\prod_{p\le x}p\le4^x$ is classical. Then
+$\pi(x)-\pi(\sqrt x)\le\theta(x)/\log\sqrt x\le2\log4\cdot x/\log x$ and $\pi(\sqrt x)\le\sqrt x$.
+Moreover $\sqrt x\le(4-2\log4)x/\log x$, because $\log x/\sqrt x\le2/e<4-2\log4$.
+
+(b) $\binom ml=\prod_{j=0}^{l-1}\frac{m-j}{l-j}$ and each factor is $\ge m/l$.
+
+(c) $\log j!\ge j\log j-j=:\omega(j)$ for $j\ge1$, since $j!\ge(j/e)^j$. As $\log1!=0$ and $\omega$
+increases on $[1,\infty)$,
+\[
+  \log\sff(n)\ge\sum_{j=2}^n\omega(j)\ge\int_1^n\omega(t)\,dt=\Bigl[\tfrac{t^2}2\log t-\tfrac34t^2\Bigr]_1^n
+  \ge\tfrac{n^2}2\log n-\tfrac34n^2. \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[mass inequality]\label{prop:mass}
+Let $Y\ge l$ be real and $J\ge1$ an integer. For $J<\kappa<K$ let $\overline N_\kappa$ be any
+number with $N_\kappa^{\le Y}\le\overline N_\kappa$. If
+\[
+  J\bigl(\theta(Y)-\theta(l)\bigr)+\log Y\sum_{J<\kappa<K}\overline N_\kappa
+  \ <\ \log\binom ml-\pi(l)\log m,
+\]
+then $P(B)>Y$.
+\end{proposition}
+
+\begin{proof}
+Suppose $P(B)\le Y$. Every prime $p>l$ dividing $\binom ml$ divides an element of $B$, so $p\le Y$.
+Write $v_p=v_p\bigl(\binom ml\bigr)$. By Lemma~\ref{lem:kummer},
+\[
+  \log\binom ml-\sum_{p\le l}v_p\log p=\sum_{l<p\le Y}v_p\log p
+  =\sum_{\kappa\ge1}\ \sum_{p\in\Pk_\kappa,\,p\le Y}\log p .
+\]
+The terms with $\kappa\le J$ contribute at most $J(\theta(Y)-\theta(l))$. Those with $\kappa>J$
+satisfy $\kappa<K$ and contribute at most $\log Y\sum_{J<\kappa<K}N_\kappa^{\le Y}$. Together with
+Lemma~\ref{lem:kummer}(b) this contradicts the hypothesis.
+\end{proof}
+
+\section{A rational interpolation determinant}\label{sec:det}
+
+\subsection{Schur functions}
+For a finite set $E=\{e_0<\dots<e_{n-1}\}\subset\Z_{\ge0}$ let $\mu(E)$ be the partition with
+parts $e_j-j$. Thus $|\mu(E)|=\sum E-n(n-1)/2$. Put
+\[
+  \sigma(E)=\frac{\prod_{e<e'\in E}(e'-e)}{\sff(n-1)} .
+\]
+
+\begin{lemma}[{\cite[Thm.~7.15.1, (7.105)]{Stanley}}]\label{lem:schur}
+For reals $0<x_0<\dots<x_{n-1}$,
+\[
+  \det\bigl[x_i^{e}\bigr]_{0\le i<n,\ e\in E}=\pm\,\Vd(x)\,s_{\mu(E)}(x),
+\]
+where the Schur polynomial $s_{\mu(E)}$ is a sum of $\sigma(E)$ monomials, counted with
+multiplicity, each with coefficient $+1$ and of degree $|\mu(E)|$. Consequently, if all
+$x_i\in[\vlo,\vhi]$ with $0<\vlo\le\vhi$, then
+\[
+  \sigma(E)\,\vlo^{|\mu(E)|}\,|\Vd(x)|\ \le\ \bigl|\det[x_i^{e}]\bigr|\ \le\
+  \sigma(E)\,\vhi^{|\mu(E)|}\,|\Vd(x)| .
+\]
+\end{lemma}
+
+\begin{proof}[Source]
+\cite[Thm.~7.15.1]{Stanley} is the bialternant formula: the alternant $\det[x_i^{e}]_{e\in E}$
+divided by the Vandermonde determinant is the Schur polynomial $s_{\mu(E)}$. The combinatorial
+definition of $s_\mu$ as a sum over semistandard tableaux shows that it has non-negative integer
+coefficients and is homogeneous of degree $|\mu|$. The number of monomials, counted with
+multiplicity, is the value $s_\mu(1,\dots,1)$ at $n$ ones. By \cite[(7.105)]{Stanley},
+specialised to $q=1$ (the principal specialisation of $s_\mu$ at $q=1$), this value is
+$\prod_{i<j}(\mu_i-\mu_j+j-i)/(j-i)$, which is $\sigma(E)$ for $\mu=\mu(E)$.
+\end{proof}
+
+\subsection{The determinant}
+Throughout this section we fix the following data.
+\begin{itemize}
+\item Integers $\kappa\ge r_1\ge1$ and $r_0\ge1$; put $N=r_0+r_1$.
+\item Integers $0<\vlo\le v_0<v_1<\dots<v_{N-1}\le\vhi$.
+\item Integers $m\ge1$ and $\dmax\ge0$, and integers $a_i\ge0$, $0\le d_i\le\dmax$ with
+$a_iv_i^\kappa+d_i=m$ for all $i$.
+\end{itemize}
+Put
+\[
+  \Pi=\prod_{0\le\alpha<r_0,\ 0\le\gamma<r_1}(\kappa+\alpha-\gamma),\qquad
+  G=\sff(r_0-1)\,\sff(r_1-1),\qquad \tau=(\vhi/\vlo)^{r_0(\kappa-r_1)},
+\]
+and
+\[
+  \Delta=\det\Bigl[\,v_i^{\alpha}\ (0\le\alpha<r_0)\ \Big|\ a_iv_i^{\gamma}\ (0\le\gamma<r_1)\,
+  \Bigr]_{0\le i<N}\in\Z .
+\]
+
+\begin{lemma}[integrality]\label{lem:integral}
+$G$ divides $\Delta$. In particular $\Delta\ne0$ implies $|\Delta|\ge G$.
+\end{lemma}
+
+\begin{proof}
+The falling factorial $t(t-1)\cdots(t-\alpha+1)=\alpha!\binom t\alpha$ equals $t^\alpha$ plus an
+integral combination of $t^j$, $j<\alpha$. So integral unitriangular column operations inside each
+of the two blocks of columns replace $t^\alpha$ by $\alpha!\binom t\alpha$ without changing the
+determinant. Hence
+\[
+  \Delta=\Bigl(\prod_{\alpha<r_0}\alpha!\Bigr)\Bigl(\prod_{\gamma<r_1}\gamma!\Bigr)\det\Bigl[
+  \tbinom{v_i}{\alpha}\Bigm|a_i\tbinom{v_i}{\gamma}\Bigr],
+\]
+and the last determinant is an integer. This is formalised in Lean (Section~\ref{sec:lean}).
+\end{proof}
+
+\begin{theorem}\label{thm:R}
+Assume
+\begin{equation}\label{eq:NV}
+  (1+\tau)\,r_1N(N-1)^{r_1-1}\,\dmax\,\vhi^{\,N-1}<m .
+\end{equation}
+Then $\Delta\ne0$ and
+\begin{equation}\label{eq:R}
+  \sff(N-1)\,\vlo^{\,r_1(\kappa+r_0)}\ <\ 2\,\Vd(v)\,m^{r_1}\,\Pi .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: the main term.} Let $E_0=\{0,\dots,r_1-1\}\cup\{\kappa,\dots,\kappa+r_0-1\}$. The two
+parts are disjoint because $\kappa\ge r_1$. Write $\mu_0=\mu(E_0)$; then $|\mu_0|=r_0(\kappa-r_1)$
+by direct summation. Put
+\[
+  \sigma_0:=\sigma(E_0)=\frac{G\,\Pi}{\sff(N-1)},
+\]
+where the pairs inside the two parts give $\sff(r_1-1)$ and $\sff(r_0-1)$, and the cross pairs give
+$\Pi$. Let
+\[
+  D_0=\det\bigl[v_i^{\alpha}\ (\alpha<r_0)\ \big|\ v_i^{\gamma-\kappa}\ (\gamma<r_1)\bigr].
+\]
+Multiplying row $i$ by $v_i^\kappa$ turns the exponent set into $E_0$, so Lemma~\ref{lem:schur}
+gives
+\begin{equation}\label{eq:D0lower}
+  |D_0|\ \ge\ \sigma_0\,\vlo^{|\mu_0|}\,\Vd(v)\prod_i v_i^{-\kappa}.
+\end{equation}
+For an upper bound put $w_i=1/v_i\in[1/\vhi,1/\vlo]$ and multiply row $i$ by $w_i^{r_0-1}$. The
+exponent set becomes
+\[
+  F=\{0,\dots,r_0-1\}\cup\{\kappa+r_0-r_1,\dots,\kappa+r_0-1\}=(\kappa+r_0-1)-E_0 .
+\]
+Hence $\sigma(F)=\sigma_0$ and $|\mu(F)|=r_1(\kappa-r_1)$. Since
+$|\Vd(w)|=\Vd(v)\prod_iv_i^{-(N-1)}$, Lemma~\ref{lem:schur} gives
+\begin{equation}\label{eq:D0upper}
+  |D_0|=\prod_iv_i^{\,r_0-1}\,|\Vd(w)|\,s_{\mu(F)}(w)\ \le\ \sigma_0\,\Vd(v)\prod_iv_i^{-r_1}\,
+  \vlo^{-r_1(\kappa-r_1)}\ \le\ \sigma_0\,\Vd(v)\,\vlo^{-r_1(\kappa+r_0)} .
+\end{equation}
+
+\emph{Step 2: expansion.} Write $a_iv_i^\gamma=m\,v_i^{\gamma-\kappa}-d_iv_i^{\gamma-\kappa}$.
+Multilinearity in the last $r_1$ columns gives
+\[
+  \Delta=\sum_{S\subseteq\{0,\dots,r_1-1\}}(-1)^{|S|}m^{r_1-|S|}\Delta_S .
+\]
+Here $\Delta_S$ has the columns $v_i^\alpha$ ($\alpha<r_0$), $v_i^{\gamma-\kappa}$ ($\gamma\notin
+S$) and $d_iv_i^{\gamma-\kappa}$ ($\gamma\in S$). Thus $\Delta_\emptyset=D_0$.
+
+Let $|S|=r\ge1$. Laplace expansion along the columns indexed by $S$ gives
+\[
+  \Delta_S=\sum_{I\subseteq\{0,\dots,N-1\},\,|I|=r}\pm\det\bigl[d_iv_i^{\gamma-\kappa}\bigr]_{i\in
+  I,\gamma\in S}\cdot\det\bigl[v_i^\alpha\mid v_i^{\gamma-\kappa}\ (\gamma\notin S)\bigr]_{i\notin I}.
+\]
+We bound the two factors.
+\begin{itemize}
+\item By Leibniz's formula the first factor is at most
+$r!\,\dmax^{\,r}\,\vhi^{\,\sum S}\prod_{i\in I}v_i^{-\kappa}$.
+\item The second factor is $\prod_{i\notin I}v_i^{-\kappa}$ times a determinant with exponent set
+$E_S=E_0\setminus S$. By Lemma~\ref{lem:schur} that determinant is at most
+$\sigma(E_S)\,\vhi^{|\mu(E_S)|}\,\Vd(v_{I^c})$.
+\end{itemize}
+Moreover $\Vd(v_{I^c})\le\Vd(v)$, because the omitted factors are differences of distinct
+integers, hence $\ge1$. There are $\binom Nr$ choices of $I$. Since
+$|\mu(E_S)|+\sum S=|\mu_0|+r(2N-r-1)/2\le|\mu_0|+r(N-1)$, comparison with \eqref{eq:D0lower}
+gives
+\[
+  \frac{m^{r_1-r}|\Delta_S|}{m^{r_1}|D_0|}\ \le\ \binom Nr r!\Bigl(\frac\dmax m\Bigr)^r\,\tau\,
+  \vhi^{\,r(N-1)}\,\frac{\sigma(E_S)}{\sigma_0} .
+\]
+
+\emph{Step 3: the ratio $\sigma(E_S)/\sigma_0$.} Removing one element $e_*\le r_1-1$ from a set
+$E\supseteq\{\kappa,\dots,\kappa+r_0-1\}$ of size $n$ multiplies $\sigma$ by
+\[
+  \frac{(n-1)!}{\prod_{e\in E,\,e\ne e_*}|e-e_*|}\ \le\ \frac{(n-1)!}{r_0!}.
+\]
+Indeed the $r_0$ factors $\kappa+\alpha-e_*$ are at least $\alpha+1$, and the others are at
+least $1$. Removing the $r$ elements of $S$ one by one, always with $n\le N$, we get
+$\sigma(E_S)/\sigma_0\le((N-1)!/r_0!)^r\le(N-1)^{r(r_1-1)}$.
+
+\emph{Step 4: non-vanishing.} There are $\binom{r_1}r$ sets $S$ of size $r$, and
+$\binom{r_1}r\binom Nr r!\le(r_1N)^r/r!$. With
+$z=r_1N(N-1)^{r_1-1}\dmax\vhi^{\,N-1}/m$ we obtain
+\[
+  \rho:=\sum_{S\ne\emptyset}\frac{m^{r_1-|S|}|\Delta_S|}{m^{r_1}|D_0|}\ \le\ \tau\sum_{r\ge1}
+  \frac{z^r}{r!}=\tau(e^z-1).
+\]
+Hypothesis \eqref{eq:NV} says $z<1/(1+\tau)\le\log(1+1/\tau)$. Hence $\rho<1$, and
+$|\Delta|\ge(1-\rho)m^{r_1}|D_0|>0$.
+
+\emph{Step 5: conclusion.} By Lemma~\ref{lem:integral}, \eqref{eq:D0upper} and $\rho<1$,
+\[
+  G\le|\Delta|\le(1+\rho)\,m^{r_1}|D_0|<2\,m^{r_1}\,\frac{G\,\Pi}{\sff(N-1)}\,\Vd(v)\,
+  \vlo^{-r_1(\kappa+r_0)} .
+\]
+Cancelling $G$ gives \eqref{eq:R}.
+\end{proof}
+
+\begin{remark}
+The trivial bound for distinct integers is $\Vd(v)\ge\sff(N-1)$. So \eqref{eq:R} carries
+information exactly when $Z:=\vlo^{\,r_1(\kappa+r_0)}/(2m^{r_1}\Pi)>1$, and then it forces
+$\Vd(v)>\sff(N-1)Z$. The proof uses that the $v_i$ are \emph{integers} twice: in
+Lemma~\ref{lem:integral} and in $\Vd(v_{I^c})\le\Vd(v)$.
+\end{remark}
+
+\section{Counting prime powers and the proof of Theorem~\ref{thm:A}}\label{sec:count}
+
+We return to the block $B=(m-l,m]$ of Section~\ref{sec:prelim}.
+
+\begin{theorem}\label{thm:R2}
+Let $Y\ge l$ and $\kappa\ge2$, and let $r_0,r_1\ge1$ be integers with $r_1\le\kappa$. Put
+$N=r_0+r_1$ and assume
+\begin{equation}\label{eq:NVstar}
+  (1+e^{r_0})\,r_1N(N-1)^{r_1-1}(l-1)\,Y^{N-1}<m .
+\end{equation}
+Let
+\[
+  Z_\kappa=\frac{l^{\,r_1(\kappa+r_0)}}{2m^{r_1}\Pi},\qquad
+  T_0=\bigl(\sff(N-1)Z_\kappa\bigr)^{2/(N(N-1))},
+\]
+with $\Pi=\prod_{\alpha<r_0,\gamma<r_1}(\kappa+\alpha-\gamma)$. Then
+\[
+  N_\kappa^{\le Y}\ \le\ \frac{(N-1)(Y-l)}{T_0}+N\bigl(1+(\kappa+1)\log(Y/l)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Put $q=1+1/\kappa$ and cover $(l,Y]$ by the windows $I_j=(lq^j,\min(lq^{j+1},Y)]$,
+$0\le j<n$. Since $\log q\ge1/(\kappa+1)$, we have $n\le1+(\kappa+1)\log(Y/l)$.
+
+Fix $j$ and let $v_0<\dots<v_{M-1}$ be the primes of $\Pk_\kappa$ in $I_j$. If $M<N$ the bound
+$M\le N-1$ suffices. Otherwise take $0\le t\le M-N$ and apply Theorem~\ref{thm:R} to the $N$
+nodes $v_t,\dots,v_{t+N-1}$, with
+\[
+  \vlo=v_t,\quad \vhi=v_{t+N-1},\quad a_i=\lfloor m/v_i^\kappa\rfloor,\quad
+  d_i=m\bmod v_i^\kappa\le l-1=\dmax .
+\]
+The bound on $d_i$ is Lemma~\ref{lem:kummer}(a), and $a_i\ge0$. Here
+$\tau=(\vhi/\vlo)^{r_0(\kappa-r_1)}<q^{\kappa r_0}<e^{r_0}$ and $\vhi\le Y$, so \eqref{eq:NVstar}
+implies \eqref{eq:NV}. Then \eqref{eq:R} gives $\Vd(v_t,\dots,v_{t+N-1})>\sff(N-1)Z_\kappa(\vlo)$,
+where $Z_\kappa(\vlo)$ is $Z_\kappa$ with $l$ replaced by $\vlo$. Since $Z_\kappa$ increases with
+its argument and $\vlo>l$, this is $>\sff(N-1)Z_\kappa$. As
+$\Vd\le(v_{t+N-1}-v_t)^{N(N-1)/2}$, we get $v_{t+N-1}-v_t>T_0$.
+
+Taking $t=0,N-1,2(N-1),\dots$ gives $\lfloor(M-1)/(N-1)\rfloor T_0<v_{M-1}-v_0<|I_j|$, so
+$M<(N-1)|I_j|/T_0+N$. Summing over $j$, with $\sum_j|I_j|=Y-l$, gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+\emph{Preliminaries.} Since $m\ge16$, $\log_2m\ge\log\log16>1$. Hence
+$l\ge4(\log m)^2\log_2m/\varepsilon$ gives $\log l\ge2\log_2m+\log40$. Consequently
+$\beta\le\frac12$, $\log l\ge\log40>2$, $K\le\log m/2$ and $\log m\le l$. The condition $N\ge2$
+gives $\log m\ge2(1+(1+2\beta)\log l)>2\log l$, so $K>2$ and $m\ge l^2\ge2l$.
+
+Put
+\[
+  \lambda=\Bigl(1-3\varepsilon-\frac1K-\frac4{\log l}\Bigr)\frac{\log m}{J^*\log4},\qquad
+  Y=\lambda l .
+\]
+We must show $P(B)>Y$.
+\begin{itemize}
+\item If $\lambda<1$, then $Y<l$, and $P(B)>l$ by the theorem of Sylvester and Schur
+\cite{Sylvester,Erdos34}: the $l$ consecutive integers of $B$ all exceed $l$, because $m-l+1>l$.
+\item Assume now $\lambda\ge1$. Then $\lambda\le\log m\le l$, so
+$\log Y\le\log l+\log_2m=(1+\beta)\log l\le2\log l$.
+\end{itemize}
+
+\emph{Choice of parameters.} Let $\kappa$ be an integer with $J^*<\kappa<K$, and put
+$\xi=\kappa-s$. Then $\xi>J^*-s\ge2$. Let
+\[
+  r_1=\lfloor\xi/2\rfloor\ge1,\qquad r_0=N-r_1 .
+\]
+Since $\xi\le K-s=N$, we have $r_1\le N/2$, so $r_0\ge N/2\ge1$; also $r_1\le\kappa$.
+
+\emph{Condition \eqref{eq:NVstar}.} We have $\log N\le\log K\le\log_2m=\beta\log l$, using
+$K\le\log m$, and $r_1+1\le N$. The logarithm of the left side of \eqref{eq:NVstar} is
+therefore at most
+\[
+  (r_0+0.7)+(r_1+1)\log N+\log l+(N-1)(1+\beta)\log l
+  \ \le\ N+N\beta\log l+\log l+(N-1)(1+\beta)\log l .
+\]
+The right side is $<N\bigl(1+(1+2\beta)\log l\bigr)\le\log m$ by the definition of $N$.
+
+\emph{Size of $Z_\kappa$.} Since $K=r_0+r_1+s$, we get
+$(\kappa+r_0)\log l-\log m=(\kappa-r_1-s)\log l=(\xi-r_1)\log l$, and
+\[
+  \log Z_\kappa=r_1(\xi-r_1)\log l-\log\Pi-\log2 .
+\]
+Each factor of $\Pi$ is at most $\kappa+r_0\le2K$, and there are $r_0r_1\le K\xi/2$ of them.
+Moreover $r_1(\xi-r_1)\ge(\xi/2-1)(\xi/2)=\xi(\xi-2)/4$. Hence
+\[
+  \log Z_\kappa\ \ge\ \frac\xi4\bigl((\xi-2)\log l-2K\log(2K)\bigr)-1 .
+\]
+Write $\xi=2+2K\log(2K)/\log l+\eta$. Then $\eta\ge\bigl((2K^2\Lambda+4)/\log l\bigr)^{1/2}$
+because $\kappa>J^*$, and $\xi\ge\eta$. So
+\[
+  \log Z_\kappa\ \ge\ \tfrac14\eta^2\log l-1\ \ge\ \tfrac12K^2\Lambda\ \ge\ \tfrac12N^2\Lambda>0 .
+\]
+
+\emph{Spacing.} Put $n=N-1\ge1$. Lemma~\ref{lem:elem}(c) gives
+\[
+  n\,\sff(n)^{-2/(n(n+1))}\le\exp\Bigl(\frac{\log n}{n+1}+\frac32\Bigr)<e^2 .
+\]
+Since $Z_\kappa\ge1$ and $\log Z_\kappa\ge\frac12N^2\Lambda$, we have
+$Z_\kappa^{-2/(N(N-1))}\le Z_\kappa^{-2/N^2}\le e^{-\Lambda}$. Hence
+\[
+  \frac{N-1}{T_0}\ \le\ e^2e^{-\Lambda}=\frac{\varepsilon}{2\log m}.
+\]
+
+\emph{The count.} By Theorem~\ref{thm:R2}, for each $\kappa$ with $J^*<\kappa<K$,
+\[
+  N_\kappa^{\le Y}\le\frac{\varepsilon Y}{2\log m}+N\bigl(1+(\kappa+1)\log\lambda\bigr)
+  \le\frac{\varepsilon Y}{2\log m}+K(K+2)\log_2m,
+\]
+using $N\le K$, $0\le\log\lambda\le\log_2m$ and $\log_2m\ge1$. There are fewer than $K$ such
+$\kappa$, and $\log Y\le2\log l$. Hence
+\[
+  \log Y\sum_{J^*<\kappa<K}N_\kappa^{\le Y}\ \le\ \varepsilon\lambda l+2K^2(K+2)\log_2m\log l
+  \ \le\ \varepsilon l\log m+4K^2\log_2m\,\log m\ \le\ 2\varepsilon\,l\log m .
+\]
+The last step uses $4K^2\log_2m\le4(\log m)^2\log_2m\le\varepsilon l$. If $J^*\ge K-1$ the sum is
+empty.
+
+\emph{Conclusion.} By Lemma~\ref{lem:elem}(a),
+\[
+  J^*(\theta(Y)-\theta(l))\le J^*Y\log4=\Bigl(1-3\varepsilon-\frac1K-\frac4{\log l}\Bigr)l\log m .
+\]
+So the left side of Proposition~\ref{prop:mass}, with $J=J^*$, is at most
+$(1-\varepsilon-1/K-4/\log l)\,l\log m$. By Lemma~\ref{lem:elem}(a),(b), the right side is at least
+$l\log(m/l)-\frac{4l}{\log l}\log m=(1-1/K-4/\log l)\,l\log m$. This is larger by
+$\varepsilon l\log m>0$, so Proposition~\ref{prop:mass} gives $P(B)>Y$.
+
+\emph{The bound for $J^*$.} We have
+$N\ge K\log l/(1+(1+2\beta)\log l)-1$, so
+\[
+  s\le K\,\frac{1+2\beta\log l}{1+(1+2\beta)\log l}+1\le K\Bigl(2\beta+\frac1{\log l}\Bigr)+1 .
+\]
+Since $2K\le\log m$, we have $2K\log(2K)/\log l\le2K\beta$. Also
+$\sqrt{2K^2\Lambda+4}\le K\sqrt{2\Lambda}+2$ and $\log l\ge1$. Adding $1$ for the ceiling gives
+$J^*\le6+K(4\beta+1/\log l+(2\Lambda/\log l)^{1/2})$.
+\end{proof}
+
+\begin{remark}
+The case $J^*\ge K-1$ is not vacuous. The sum in Proposition~\ref{prop:mass} is then empty,
+and the bound is then $\ll l\log l$, of elementary size.
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:Aasym}]
+Take $\varepsilon=\frac1{10}$; then $m\ge l^3\ge16$. We check the hypotheses of
+Theorem~\ref{thm:A}.
+\begin{itemize}
+\item $l\le m^{1/3}$ gives $K\ge3$.
+\item $\log_2m\ge1$ and $\log l\ge\max(60,5\log_2m)$ give $\beta\le\frac15$ and
+$\log40+2\log_2m+\log_3m\le\log40+3\log_2m\le\log40+\frac35\log l\le\log l$, i.e.
+$l\ge40(\log m)^2\log_2m$.
+\item $N=\lfloor K/(1+2\beta+1/\log l)\rfloor\ge\lfloor3/(1.4+1/60)\rfloor=2$.
+\end{itemize}
+The factor $0.7-1/K-4/\log l\ge0.7-\frac13-\frac1{15}=0.3$ is bounded below. Put
+\[
+  \Xi=4\beta+\frac1{\log l}+\Bigl(\frac{2\Lambda}{\log l}\Bigr)^{1/2}.
+\]
+Since $\beta\le1$, $\log_2m\ge1$ and $\Lambda=\log_2m+\log(20e^2)\le6\log_2m$, each term is at
+most a constant times $(\log_2m/\log l)^{1/2}$; precisely $\Xi\le(5+\sqrt{12})(\log_2m/\log
+l)^{1/2}$. Hence
+\[
+  \frac{l\log m}{J^*}\ \ge\ \frac{l\log m}{6+K\Xi}\ \ge\ \frac12\min\Bigl(\frac{l\log m}6,\
+  \frac{l\log l}{\Xi}\Bigr),
+\]
+which gives the claim with an absolute $c_0$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:F}}\label{sec:F}
+
+\subsection{Published inputs}\label{sec:inputs}
+
+\begin{theorem}[{Baker--Harman--Pintz \cite[Thm.~1]{BHP01}}]\label{thm:BHP}
+There is $y_0$ such that for $y\ge y_0$ the interval $[y-y^{0.525},y]$ contains a prime.
+\end{theorem}
+
+Any exponent $<2/3$ would suffice below.
+
+\begin{theorem}[{Sander \cite[Thm.~1]{Sander94}, notation adapted}]\label{thm:Sander}
+Let $j\ge1$ and $\nu>0$. There are $\delta_S>0$ and $k_S$, depending only on $j$ and $\nu$,
+such that for all $k>k_S$ and $k^{1+\nu}\le u\le k^{\delta_S(\log k/\log\log k)^{1/2}}$ we have
+\[
+  P_j(u,k)\gg k^{1/j+c_7(\log k/\log u)^2}.
+\]
+Here $P_j(u,k)$ is the largest prime $p$ such that $p^j$ divides one of $u,u+1,\dots,u+k$, and
+$c_7>0$ and the implied constant depend only on $j$ and $\nu$.
+\end{theorem}
+
+Sander \cite[(1),(2)]{Sander94} quotes Jutila's theorem \cite{Jutila74}: for
+$k^{3/2}\le u\le k^{c_6(\log k)^{1/2}/\log\log k}$ one has $P_1(u,k)\gg k^{1+c_5(\log k/\log u)^2}$.
+In range II this can replace Theorem~\ref{thm:Sander}. We have not read \cite{Jutila74}.
+
+\begin{theorem}[{Shorey--Tijdeman \cite[Corollary, p.~188]{ST76}, notation adapted}]\label{thm:ST76}
+Let $A>0$. There is $c_{\mathrm{ST}}=c_{\mathrm{ST}}(A)>0$ such that for all integers $n>e^{e^e}$
+and $2\le h\le\exp((\log_2n)^A)$,
+\[
+  P\Bigl[\prod_{i=1}^{h}(n+i)\Bigr]\ \ge\ c_{\mathrm{ST}}\,h\,\frac{\log_2n}{\log_3n}\,
+  \bigl(\log h+\log_3n\bigr).
+\]
+\end{theorem}
+
+\begin{theorem}[{Langevin \cite[Théorème 3]{Langevin76}, notation adapted}]\label{thm:Langevin}
+Let $A,\epsilon_{\mathrm L}>0$. There is $k_{\mathrm L}(A,\epsilon_{\mathrm L})$ such that for all
+integers $h>k_{\mathrm L}(A,\epsilon_{\mathrm L})$ and $n\ge\exp\exp((\log h)^A)$,
+\[
+  \pi\bigl(P((n+1)\cdots(n+h))\bigr)>(12+2/A+\epsilon_{\mathrm L})^{-1}h\log_2n/\log_3n .
+\]
+\end{theorem}
+
+Theorem~\ref{thm:ST76} is the main input for range IV, and it is refereed.
+Theorem~\ref{thm:Langevin} is an alternative with an explicit constant. It rests on van der
+Poorten's lower bound for linear forms in logarithms as announced at the time.
+
+We expect, but have not derived, that Langevin's argument with Matveev's bound \cite{Matveev00}
+(as quoted in \cite[Lemma~3.1]{ST16}) in place of van der Poorten's gives a bound of the same
+order. We know \cite{Matveev00} only through \cite{ST16}.
+
+\subsection{The four ranges}
+Let $h\ge h_0$, $x>h$, and put
+\[
+  \ell=\log h,\qquad g=\frac{h\,\ell^{4/3}}{(\log\ell)^{1/3}},\qquad
+  L_2^*=\ell^{1/3}(\log\ell)^{2/3}.
+\]
+All $o(1)$ terms below are as $h\to\infty$, uniformly in $x$.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+range & condition on $x$ & input & lower bound for $P(x,h)$\\
+\midrule
+I & $h<x\le2h^{3/2}$ & Thm.~\ref{thm:BHP} & $\ge x$\\
+II & $(h-1)^{3/2}\le x$, $\log x\le\ell^{4/3}+1$ & Thm.~\ref{thm:Sander} & $\ge g$\\
+III & $\log(x-1)\ge\ell^{4/3}$, $\log_2(x-1)\le L_2^*$ & Thm.~\ref{thm:A} & $\ge(0.357-o(1))g$\\
+IV & $\log_2(x-1)\ge L_2^*$ & Thm.~\ref{thm:ST76}, $A=3$ & $\ge(3c_{\mathrm{ST}}(3)-o(1))g$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Coverage.} Let $x>h$ lie outside I and II. Then $x>2h^{3/2}\ge(h-1)^{3/2}$, so
+$\log x>\ell^{4/3}+1$, and therefore $\log(x-1)\ge\log x-1>\ell^{4/3}$, using $x-1\ge x/e$. So $x$
+lies in III or IV.
+
+\emph{Range I.} Let $y=x+h-1\le3h^{3/2}$. For large $h$,
+$y^{0.525}\le3^{0.525}h^{0.7875}\le h-1$. So $[y-y^{0.525},y]\subseteq[x,x+h-1]$, and by
+Theorem~\ref{thm:BHP} (as $y>h\ge h_0\ge y_0$) it contains a prime $p\ge x$. Hence $P(x,h)\ge x$.
+
+\emph{Range II.} Apply Theorem~\ref{thm:Sander} with $j=1$, $\nu=\frac12$, $u=x$ and $k=h-1$,
+so that the block $u,\dots,u+k$ is ours. The conditions $k>k_S$ and $k^{3/2}\le u$ hold. The
+condition $u\le k^{\delta_S(\log k/\log\log k)^{1/2}}$ holds because
+$\log x\le\ell^{4/3}+1\le\delta_S(\log k)^{3/2}(\log_2k)^{-1/2}$ for large $h$. Hence
+\[
+  P(x,h)=P_1(u,k)\ \ge\ c_S\,k\exp\Bigl(c_7\frac{(\log k)^3}{(\ell^{4/3}+1)^2}\Bigr)\ \ge\
+  c_S\,(h-1)\exp\bigl(\tfrac12c_7\,\ell^{1/3}\bigr)\ \ge\ g
+\]
+for large $h$, where $c_S>0$ is the implied constant of Theorem~\ref{thm:Sander}. With Jutila's
+theorem in place of Sander's, the same argument works, because
+$\ell^{4/3}+1\le c_6\ell^{3/2}/\log\ell$ for large $h$.
+
+\emph{Range III.} Apply Theorem~\ref{thm:A} with $\varepsilon=\frac1{10}$, $l=h$ and $m=x+h-1$,
+so that $B=\{x,\dots,x+h-1\}$. Since $x-1\ge h$ we have $m\le2(x-1)$. Hence
+\[
+  \log m\ge\ell^{4/3},\qquad \log_2m\le L_2^*+\frac{\log2}{\ell^{4/3}}\le L_2^*+1 .
+\]
+The hypotheses of Theorem~\ref{thm:A} hold for large $h$:
+\begin{itemize}
+\item $m\ge16$;
+\item $\ell\ge\log40+2\log_2m+\log_3m$, since $\log_2m=O(L_2^*)=o(\ell)$;
+\item $N\ge2$, because $\log m/(1+\ell+2\log_2m)$ increases with $\log m$ and is $\ge2$ at
+$\log m=\ell^{4/3}$. Also $K=\log m/\ell\ge\ell^{1/3}$.
+\end{itemize}
+With $\Xi=4\beta+1/\ell+(2\Lambda/\ell)^{1/2}$, Theorem~\ref{thm:A} and $J^*\le6+K\Xi$ give
+\[
+  P(x,h)\ >\ \Bigl(0.7-\frac1K-\frac4\ell\Bigr)\frac{h\log m}{(6+K\Xi)\log4}
+  =\Bigl(0.7-\frac1K-\frac4\ell\Bigr)\frac{h\,\ell}{(6/K+\Xi)\log4}.
+\]
+Here $6/K\le6\ell^{-1/3}$ and $\beta\le(L_2^*+1)/\ell=o(\ell^{-1/3})$. Also
+$\Lambda=\log_2m+\log(20e^2)\le L_2^*+7$, so
+$(2\Lambda/\ell)^{1/2}\le(\sqrt2+o(1))\,\ell^{-1/3}(\log\ell)^{1/3}$. Since
+$\ell^{-1/3}=o(\ell^{-1/3}(\log\ell)^{1/3})$,
+\[
+  P(x,h)\ \ge\ \Bigl(\frac{0.7}{\sqrt2\,\log4}-o(1)\Bigr)\frac{h\,\ell^{4/3}}{(\log\ell)^{1/3}}
+  =(0.357\ldots-o(1))\,g .
+\]
+
+\emph{Range IV.} Apply Theorem~\ref{thm:ST76} with $A=3$ and $n=x-1$, so that
+$\prod_{i=1}^h(n+i)=x(x+1)\cdots(x+h-1)$. Put $L_2=\log_2n\ge L_2^*\ge\ell^{1/3}$. Then
+$h=e^\ell\le\exp(L_2^3)$, and $n>e^{e^e}$ for large $h$. The function $t\mapsto t/\log t$
+increases for $t\ge e$, and $L_2^*\ge e$. Hence
+\[
+  P(x,h)\ \ge\ c_{\mathrm{ST}}\,h\,\ell\,\frac{L_2^*}{\log L_2^*}
+  =c_{\mathrm{ST}}\,\frac{\log\ell}{\log L_2^*}\,g=(3c_{\mathrm{ST}}-o(1))\,g,
+\]
+because $\log L_2^*=(\frac13+o(1))\log\ell$.
+
+Alternatively, Theorem~\ref{thm:Langevin} applies with $A=\frac13$, $\epsilon_{\mathrm L}=0.01$
+and $n=x-1$, since $\log_2n\ge\ell^{1/3}$. It gives $\pi(P)>(18.01)^{-1}h\,L_2/\log L_2$. With
+Rosser's bound $p_M>M\log M$ \cite{Rosser39} for the $M$-th prime $p_M$, this yields
+$P\ge(18.01)^{-1}h\,(L_2/\log L_2)(\ell-O(1))\ge(3/18.01-o(1))\,g$. This alternative is not used
+in the proof and is not formalised; Section~\ref{sec:numbers} and Remark~\ref{rem:limit} use only
+the expression $(18.01)^{-1}h\ell L_2/\log L_2$.
+
+\emph{Conclusion.} In every range $P(x,h)\ge\min(x,c\,g)$ for $h\ge h_0$, with
+$c=\min(1,\,0.35,\,\frac32c_{\mathrm{ST}}(3))$. This proves Theorem~\ref{thm:F}.
+
+\subsection{Explicit values}\label{sec:numbers}
+The constants in ranges I and II depend on the unspecified constants of
+Theorems~\ref{thm:BHP} and~\ref{thm:Sander}, so $c$ and $h_0$ are not explicit. For range III
+the worst case of each term in the displayed bound can be evaluated directly:
+$K\ge\ell^{1/3}$, $\beta\le(L_2^*+\log2/\ell^{4/3})/\ell$, and
+$\Lambda\le L_2^*+\log2/\ell^{4/3}+\log(20e^2)$. This gives a lower bound valid on the whole of
+range III, without any grid:
+
+\begin{center}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$\ell=\log h$ & $10^{2.5}$ & $10^{3}$ & $10^{4}$ & $10^{6}$ & $10^{10}$ & $10^{20}$ & $10^{30}$\\
+\midrule
+lower bound$/g$ & 0.065 & 0.079 & 0.100 & 0.123 & 0.143 & 0.163 & 0.175\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+It tends to $0.357$, only very slowly, and the hypotheses of Theorem~\ref{thm:A} hold on all of
+range III once $\ell\ge23$. For range IV with Theorem~\ref{thm:Langevin}, the bound
+$(18.01)^{-1}h\ell L_2^*/\log L_2^*$ evaluated literally is between $0.10\,g$ and $0.149\,g$ for
+$10^{2.5}\le\ell\le10^{30}$. All of these statements (the seven table entries, the limit
+$0.357$, the threshold $\ell\ge23$ and the range of the Langevin expression) are proved in Lean
+(Section~\ref{sec:lean}). They are not used in the proof.
+
+\begin{remark}[the weakest point, and why $4/3$ is the limit of this method]\label{rem:limit}
+Theorem~\ref{thm:A} cannot give more than $h\ell^{3/2}/(2\log_2m)^{1/2}$. Indeed
+$J^*\ge(2K^2\Lambda/\log l)^{1/2}\ge K(2\log_2m/\ell)^{1/2}$, so
+\[
+  \frac{l\log m}{J^*}\le\frac{h\ell^{3/2}}{(2\log_2m)^{1/2}} ,
+\]
+and this is at most $g/\sqrt2$ when $\log_2m\ge L_2^*$. Theorems~\ref{thm:ST76}
+and~\ref{thm:Langevin} give lower bounds of size $\asymp h\ell L_2/\log L_2$ when
+$\log_3n\ll\ell$. Since $t\mapsto t/\log t$ increases for $t\ge e$, for $e\le L_2\le L_2^*$ the
+Langevin expression $(18.01)^{-1}h\ell L_2/\log L_2$ is at most $(3/18.01)\,g$, and the
+expression $c_{\mathrm{ST}}h\ell L_2/\log L_2$ used in range IV is at most $3c_{\mathrm{ST}}\,g$
+(the full bound of Theorem~\ref{thm:ST76} is $(3+o(1))c_{\mathrm{ST}}\,g$ there). Range III starts at
+$L_2=\frac43\log\ell<L_2^*$. So if the switch from Theorem~\ref{thm:A} to range IV is placed at
+or above $L_2^*$, Theorem~\ref{thm:A} is used at $L_2=L_2^*$, where it gives at most $g/\sqrt2$;
+if it is placed below $L_2^*$, range IV is used at some $L_2\le L_2^*$, where it gives $O(g)$.
+With these inputs no choice of switching point improves on the order
+$h\ell^{4/3}(\log\ell)^{-1/3}$.
+
+Now compare the displayed range-III bound, with $\log_2m=L_2$ (so $K=e^{L_2}/\ell$,
+$\beta=L_2/\ell$, $\Lambda=L_2+\log(20e^2)$), with the Langevin expression. For
+$\ell=10^4,10^6,10^{10},10^{20},10^{30}$ the Langevin expression is the smaller one at
+$L_2=1.8\,L_2^*$ and the larger one at $L_2=2.1\,L_2^*$, so the two cross in
+$[1.8\,L_2^*,2.1\,L_2^*]$. As $\ell\to\infty$, at $L_2=\alpha L_2^*$ they tend to
+$A\alpha^{-1/2}g$ and $(3\alpha/18.01)\,g$, where $A=0.7/(\sqrt2\log4)=0.357\ldots$. These limits
+are equal at $\alpha^*=(18.01A/3)^{2/3}=1.662\ldots$, with common value
+$3\alpha^*/18.01=0.2769\ldots$, and for every $0<\eta<\alpha^*$ and all large $\ell$ the two bounds cross
+between $(\alpha^*-\eta)L_2^*$ and $(\alpha^*+\eta)L_2^*$. Proved in Lean (Section~\ref{sec:lean}):
+the bound for $l\log m/J^*$ and the bound $g/\sqrt2$, the bound $(3/18.01)\,g$ for the Langevin
+expression, and every statement of this paragraph. We expect, but have not proved, that the
+crossing is the best switching point for these two explicit bounds: the Langevin expression
+increases with $L_2$, but we have not shown that the displayed range-III bound decreases with
+$L_2$.
+
+To improve the exponent one needs a better bound at $\log_2x\asymp(\log h)^{1/3}$. We expect
+(heuristically, without proof) that a sharper dependence of the linear-form estimate on the
+number of logarithms, such as Matveev's $C^w$ in place of $w^{cw}$ for $w$ logarithms, would
+change only the constant. The reason is that in Langevin's argument the factor
+$\prod\log p\le(\log P)^w$, over the $w$ primes involved, already dominates.
+\end{remark}
+
+\begin{remark}[a variant]\label{rem:variant}
+Shorey \cite[p.~366]{Shorey74} quotes Jutila's result in the weaker form: the largest prime
+factor of $(u+1)\cdots(u+k)$ exceeds $k(\log k)^2$ for $k^{3/2}\le u\le\exp((\log k)^{5/4})$. Here
+$x=u+1$. If this form is used in range II, range III has to start at $\log x\ge\ell^{5/4}$.
+Theorem~\ref{thm:A} then gives $\gg h\min(\log m,\ell^{3/2}/L_2^{1/2})\gg h\ell^{5/4}$ for
+$L_2\le\ell^{1/3}$, and range IV gives $\gg h\ell^{4/3}/\log\ell$. This yields
+$f(k)\ll k/(\log k)^{5/4}$, which still improves on \cite{Shorey74}. This variant rests on
+Jutila's theorem, which we have not read, and it is not formalised.
+\end{remark}
+
+\section{Proof of Corollary~\ref{cor:F}}\label{sec:cor}
+
+\begin{proof}[Proof of Corollary~\ref{cor:F}]
+Let $c,h_0$ be as in Theorem~\ref{thm:F}, let $C>1/c$, and put
+\[
+  h=\bigl\lceil Ck(\log_2k)^{1/3}(\log k)^{-4/3}\bigr\rceil .
+\]
+For large $k$ we have $h\ge h_0$,
+$\log h\ge(1-o(1))\log k$ and $\log_2h\le\log_2k$. Hence
+\[
+  c\,h(\log h)^{4/3}(\log_2h)^{-1/3}\ \ge\ (1-o(1))\,cC\,k>k .
+\]
+
+(a) Let $x>k$ be arbitrary; then $x>k\ge h$. Theorem~\ref{thm:F} gives a prime factor
+$\ge\min(x,c\,h(\log h)^{4/3}(\log_2h)^{-1/3})>k$ of some integer in $x,\dots,x+h-1$. Taking
+$x=n_i+1$ gives $n_{i+1}-n_i\le h$, so $\fSh(k)\le h$. Taking every $x>k$, including $x=k+1$, gives
+$\fE(k)\le h$. No monotonicity of $f$ is used.
+
+(b) Let $n\ge2k$ and $x=n-k+1\ge k+1$. Then $x(x+1)\cdots n=k!\binom nk$, and $k!$ has no prime
+factor $>k$. By Theorem~\ref{thm:F} with $h=k$ (for $k\ge h_0$),
+$P(x,k)\ge\min(x,c\,k(\log k)^{4/3}(\log_2k)^{-1/3})$. This is $>k$ for large $k$, so the prime is
+$>k$ and divides $\binom nk$.
+\end{proof}
+
+\section{Remarks on verification and status}\label{sec:remarks}
+
+\subsection{What has not been checked by a human}
+\begin{enumerate}
+\item \emph{Theorem~\ref{thm:A}} (Sections~\ref{sec:det}--\ref{sec:count}) is the only new
+mathematics. The following points deserve attention:
+\begin{itemize}
+\item the Schur-function bounds (Lemma~\ref{lem:schur}) in the variables $v_i$ and $1/v_i$;
+\item the perturbation argument (Steps 2--4 of Theorem~\ref{thm:R}), which needs distinct
+\emph{integer} nodes;
+\item the window count of Theorem~\ref{thm:R2};
+\item the parameter choices in the proof of Theorem~\ref{thm:A}.
+\end{itemize}
+Besides the AI-assisted line-by-line checks, the inequalities \eqref{eq:NV} and
+\eqref{eq:R} were tested in exact arithmetic on more than $6\cdot10^4$ random and structured
+instances (CRT blocks, consecutive integers), and separately on about $5\cdot10^5$ node sets
+taken from actual blocks with small parameters, with no violation. Sections~\ref{sec:prelim}--\ref{sec:count}
+are formalised in Lean (Section~\ref{sec:lean}).
+\item \emph{Range IV.} Theorem~\ref{thm:ST76} is refereed. We read its statement but not its proof,
+nor the linear-form estimate of Shorey \cite{Shorey76} on which it rests. Only the explicit
+constant via Theorem~\ref{thm:Langevin} depends on van der Poorten's estimate as quoted by
+Langevin. The Matveev route was not derived by us.
+\item \emph{Sander's theorem} with $j=1$, $\nu=\frac12$, up to $\log u=\ell^{4/3}+1$: we read the
+statement, not the proof. Its constants $\delta_S$, $c_7$, $k_S$ are not explicit.
+\item \emph{Seams between the ranges:} $x$ versus $x\pm1$, and $h$ versus $h-1$, in the
+notations of the four sources.
+\item \emph{Literature.} The following were cited or are relevant but were not available to us
+or not read:
+\begin{itemize}
+\item Halberstam--Roth \cite{HalberstamRoth};
+\item Filaseta--Trifonov \cite{FilasetaTrifonov96}, known only through a statement quoted in a
+survey;
+\item Konyagin \cite{Konyagin99}, known only through secondary sources; it is the closest
+uniform integer-point count we are aware of;
+\item Nair--Shorey \cite{NairShorey16}, explicit bounds such as $P(n,k)>4.42k$ (as quoted in
+\cite[\S3.1]{ST16});
+\item Ramachandra 1970 \cite{Ramachandra70}, Tijdeman 1972 \cite{Tijdeman72},
+Ramachandra--Shorey \cite{RamachandraShorey73} and Jutila \cite{Jutila74};
+\item Matveev \cite{Matveev00}, known only through \cite[Lemma~3.1]{ST16};
+\item the chapter on Sylvester's theorem in Saradha Natarajan's book \cite{Saradha25}, whose
+public reference list contains as sources on $f(k)$ only \cite{Erdos55,Rankin38,Shorey74,
+BauerBennett};
+\item Baker's survey \cite{Baker09};
+\item Shorey's survey \cite{Shorey00};
+\item Turk \cite{Turk80,Turk80b};
+\item Langevin's other exposés of 1975--1980.
+\end{itemize}
+A search of citation databases (OpenAlex, Semantic Scholar, zbMATH Open) and of the Erdős problem
+pages \cite{EP961,EP683} found no improvement of \cite{Shorey74}. This is a search result, not a
+proof of absence. We claim no priority.
+\end{enumerate}
+
+\section{Formal verification}\label{sec:lean}
+
+\subsection{Repository and one-command check}
+The Lean~4 formalisation will be published at
+\url{https://github.com/razeghi71/large-prime-gaps} (to be published); it uses Lean~4.36.0 and
+Mathlib. All names below are in the namespace \texttt{LargePrimeGaps}; the headline statements
+are restated, under the numbering of this paper, in \texttt{LargePrimeGaps/Main.lean}. From the
+root of the repository, the single command
+\begin{center}
+\texttt{scripts/verify.sh}
+\end{center}
+builds the library, prints the axioms used by every theorem listed below, compares them with the
+expected list, and rejects any occurrence of \texttt{sorry}, \texttt{admit}, \texttt{axiom},
+\texttt{native\_decide} or \texttt{implemented\_by}. Every listed theorem depends only on Lean's
+standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\subsection{Assumptions}
+The only mathematical inputs that are not proved in Lean are the following. They enter as
+hypotheses of the theorems that use them, never as axioms.
+\begin{itemize}
+\item \texttt{BHP}: Theorem~\ref{thm:BHP} (Baker--Harman--Pintz \cite[Thm.~1]{BHP01});
+\item \texttt{Sander}: Theorem~\ref{thm:Sander} (Sander \cite[Thm.~1]{Sander94});
+\item \texttt{ST76}: Theorem~\ref{thm:ST76} (Shorey--Tijdeman \cite[Corollary, p.~188]{ST76});
+\item for the example $k=113$ of Section~\ref{sec:intro-gap} only: the published table value
+$\fE(126)=12$, a hypothesis of \texttt{fSh\_113\_of\_table} and \texttt{fE\_113\_of\_table}.
+\end{itemize}
+Each of \texttt{BHP}, \texttt{Sander}, \texttt{ST76} is transcribed from the original statement
+and is implied by the published theorem. Theorem~\ref{thm:A} and
+Sections~\ref{sec:prelim}--\ref{sec:count} use no hypotheses at all. Theorem~\ref{thm:Langevin}
+is an alternative that is not used and not formalised.
+
+\subsection{Paper to Lean}
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}@{}}
+\toprule
+paper & Lean\\
+\midrule
+Theorem~\ref{thm:F} & \texttt{theorem\_1\_1}\\
+Theorem~\ref{thm:F} with $c=\min(1,0.35,\frac32c_{\mathrm{ST}}(3))$ & \texttt{theorem\_1\_1\_paper\_constant}\\
+Corollary~\ref{cor:F} & \texttt{corollary\_1\_2}\\
+Theorem~\ref{thm:A} & \texttt{theoremA}\\
+Corollary~\ref{cor:Aasym}, $c_0=1/(60\log4)$ & \texttt{corollary\_1\_3}\\
+Lemma~\ref{lem:kummer}(a) & \texttt{Pk\_iff}, \texttt{prime\_pow\_dvd\_choose\_iff}\\
+Lemma~\ref{lem:kummer}(b) & inside the proof of \texttt{proposition\_2\_3}\\
+Lemma~\ref{lem:elem}(a), (b), (c) & \texttt{Chebyshev.theta\_le\_log4\_mul\_x} (Mathlib),
+\texttt{primeCounting\_le}; \texttt{choose\_ge}; \texttt{log\_sf\_ge}\\
+Proposition~\ref{prop:mass} & \texttt{proposition\_2\_3}\\
+Lemma~\ref{lem:schur} (two-sided inequality only) & \texttt{lemma\_3\_1}\\
+Lemma~\ref{lem:integral} & \texttt{lemma\_3\_2}\\
+Theorem~\ref{thm:R} & \texttt{theorem\_3\_3}\\
+Theorem~\ref{thm:R2} & \texttt{theorem\_4\_1}\\
+ranges I--IV of Section~\ref{sec:F} & \texttt{range1}, \dots, \texttt{range4}\\
+$\fE(k)=\max(\fSh(k),p-k)$ & \texttt{fE\_eq\_max}\\
+$\fE(113)\ge14$, $\fSh(113)\ge12$ & \texttt{fE\_113\_ge}, \texttt{fSh\_113\_ge}\\
+$\fSh(113)=\fSh(126)$, $\fE(126)=\fSh(126)$ & \texttt{fSh\_113\_eq\_126}, \texttt{fE\_126\_eq\_fSh}\\
+$\fSh(113)=12$, $\fE(113)=14$ from $\fE(126)=12$ & \texttt{fSh\_113\_of\_table},
+\texttt{fE\_113\_of\_table}\\
+table of Section~\ref{sec:numbers} & \texttt{table\_2\_5}, \texttt{table\_3}, \texttt{table\_4},
+\texttt{table\_6}, \texttt{table\_10}, \texttt{table\_20}, \texttt{table\_30}\\
+limit $0.357\ldots$ & \texttt{tableBound\_tendsto}, \texttt{A\_bounds}\\
+hypotheses of Theorem~\ref{thm:A} on range III for $\ell\ge23$ &
+\texttt{theoremA\_hyps\_of\_ell\_ge\_23}\\
+Langevin expression in $[0.10\,g,0.149\,g]$ & \texttt{langevin\_range}\\
+Remark~\ref{rem:limit}: bounds $h\ell^{3/2}/(2\log_2m)^{1/2}$ and $g/\sqrt2$ &
+\texttt{theoremA\_upper}, \texttt{theoremA\_upper\_switch}\\
+Remark~\ref{rem:limit}: Langevin expression $\le(3/18.01)\,g$ & \texttt{langIV\_le\_switch}\\
+Remark~\ref{rem:limit}: crossings in $[1.8\,L_2^*,2.1\,L_2^*]$ & \texttt{cross\_1e4}, \dots,
+\texttt{cross\_1e30}\\
+Remark~\ref{rem:limit}: limits, $\alpha^*$, crossing near $\alpha^*L_2^*$ &
+\texttt{dispIII\_tendsto}, \texttt{langIV\_tendsto}, \texttt{alphaStar\_eq},
+\texttt{alphaStar\_bounds}, \texttt{cross\_near\_alphaStar}\\
+\bottomrule
+\end{tabular}
+\end{center}
+In Lean the inequality of Lemma~\ref{lem:schur} is proved by induction on the number of nodes,
+without Schur polynomials; the identity with $s_\mu$ is not formalised and not used. In the case
+$\lambda<1$ of Theorem~\ref{thm:A} the Lean proof uses Proposition~\ref{prop:mass} with $Y=l$
+instead of the Sylvester--Schur theorem. The functions $\fSh$, $\fE$ take values in
+$\mathbb N\cup\{\infty\}$, so finiteness is part of Corollary~\ref{cor:F}(a) in Lean.
+
+\emph{Not formalised:} the statements marked as heuristic (the comparisons in
+Section~\ref{sec:overview}, the optimality of the crossing and the effect of Matveev's bound in
+Remark~\ref{rem:limit}); the deduction ``no choice of switching point improves the order'' in
+Remark~\ref{rem:limit}, which is argued in the text; the bound $p-k\ll k^{0.525}$ (not used); and
+the alternatives that are not used (Jutila in range II, Langevin with Rosser in range IV,
+Remark~\ref{rem:variant}).
+
+\begin{thebibliography}{99}
+
+\bibitem{Baker09}
+R.~C.~Baker, \emph{Numbers in a given set with (or without) a large prime factor}, Ramanujan J.\
+20 (2009), 275--295.
+
+\bibitem{BHP01}
+R.~C.~Baker, G.~Harman and J.~Pintz, \emph{The difference between consecutive primes, II}, Proc.\
+London Math.\ Soc.\ (3) 83 (2001), 532--562.
+
+\bibitem{BauerBennett}
+M.~Bauer and M.~A.~Bennett, \emph{Prime factors of consecutive integers}, Math.\ Comp.\ 77 (2008),
+2455--2459.
+
+\bibitem{EP683}
+T.~F.~Bloom, \emph{Erdős Problem \#683}, \url{https://www.erdosproblems.com/683}, accessed 2
+December 2026.
+
+\bibitem{EP961}
+T.~F.~Bloom, \emph{Erdős Problem \#961}, \url{https://www.erdosproblems.com/961}, accessed 2
+December 2026.
+
+\bibitem{Erdos34}
+P.~Erdős, \emph{A theorem of Sylvester and Schur}, J. London Math.\ Soc.\ 9 (1934), 282--288.
+
+\bibitem{Erdos55}
+P.~Erdős, \emph{On consecutive integers}, Nieuw Arch.\ Wisk.\ (3) 3 (1955), 124--128.
+
+\bibitem{Erdos76}
+P.~Erdős, \emph{Problems and results on consecutive integers}, Publ.\ Math.\ Debrecen 23 (1976),
+271--282.
+
+\bibitem{FilasetaTrifonov96}
+M.~Filaseta and O.~Trifonov, \emph{The distribution of fractional parts with applications to gap
+results in number theory}, Proc.\ London Math.\ Soc.\ (3) 73 (1996), 241--278.
+
+\bibitem{Granville08}
+A.~Granville, \emph{Smooth numbers: computational number theory and beyond}, in: Algorithmic
+Number Theory: Lattices, Number Fields, Curves and Cryptography (J.~P.~Buhler and
+P.~Stevenhagen, eds.), Math.\ Sci.\ Res.\ Inst.\ Publ.\ 44, Cambridge Univ.\ Press, 2008,
+267--323.
+
+\bibitem{HalberstamRoth}
+H.~Halberstam and K.~F.~Roth, \emph{On the gaps between consecutive $k$-free integers}, J. London
+Math.\ Soc.\ 26 (1951), 268--273.
+
+\bibitem{HT93}
+A.~Hildebrand and G.~Tenenbaum, \emph{Integers without large prime factors}, J. Théor.\ Nombres
+Bordeaux 5 (1993), 411--484.
+
+\bibitem{Huxley00}
+M.~N.~Huxley, \emph{The rational points close to a curve II}, Acta Arith.\ 93 (2000), 201--219.
+
+\bibitem{HuxleySargos95}
+M.~N.~Huxley and P.~Sargos, \emph{Points entiers au voisinage d'une courbe plane de classe
+$C^n$}, Acta Arith.\ 69 (1995), 359--366.
+
+\bibitem{Jutila74}
+M.~Jutila, \emph{On numbers with a large prime factor. II}, J. Indian Math.\ Soc.\ (N.S.) 38
+(1974), 125--130 (published 1975).
+
+\bibitem{Konyagin99}
+S.~V.~Konyagin, \emph{Estimates of the least prime factor of a binomial coefficient},
+Mathematika 46 (1999), 41--55.
+
+\bibitem{Langevin76}
+M.~Langevin, \emph{Quelques applications de nouveaux résultats de van der Poorten}, Séminaire
+Delange--Pisot--Poitou, Théorie des nombres, 17e année (1975/76), no.~2, exp.~G12, 11~pp.
+
+\bibitem{Matveev00}
+E.~M.~Matveev, \emph{An explicit lower bound for a homogeneous rational linear form in logarithms
+of algebraic numbers. II}, Izv.\ Math.\ 64 (2000), 1217--1269.
+
+\bibitem{NairShorey16}
+S.~G.~Nair and T.~N.~Shorey, \emph{Lower bounds for the greatest prime factor of product of
+consecutive positive integers}, J. Number Theory 159 (2016), 307--328.
+
+\bibitem{Najman}
+F.~Najman, \emph{Large strings of consecutive smooth integers}, Arch.\ Math.\ 97 (2011),
+319--324.
+
+\bibitem{OEIS}
+OEIS Foundation, \emph{The On-Line Encyclopedia of Integer Sequences}, sequence A213253,
+\url{https://oeis.org/A213253}.
+
+\bibitem{Ramachandra70}
+K.~Ramachandra, \emph{A note on numbers with a large prime factor. II}, J. Indian Math.\ Soc.\
+(N.S.) 34 (1970), 39--48 (published 1971).
+
+\bibitem{Ramachandra71}
+K.~Ramachandra, \emph{A note on numbers with a large prime factor III}, Acta Arith.\ 19 (1971),
+49--62.
+
+\bibitem{RamachandraShorey73}
+K.~Ramachandra and T.~N.~Shorey, \emph{On gaps between numbers with a large prime factor}, Acta
+Arith.\ 24 (1973), 99--111.
+
+\bibitem{Rankin38}
+R.~A.~Rankin, \emph{The difference between consecutive prime numbers}, J. London Math.\ Soc.\ 13
+(1938), 242--247.
+
+\bibitem{Rosser39}
+J.~B.~Rosser, \emph{The $n$-th prime is greater than $n\log n$}, Proc.\ London Math.\ Soc.\ (2) 45
+(1938), 21--44.
+
+\bibitem{Sander94}
+J.~W.~Sander, \emph{On numbers with a large prime power factor}, Acta Math.\ Hungar.\ 63 (1994),
+149--165.
+
+\bibitem{Saradha25}
+Saradha Natarajan, \emph{Perfect Powers---An Ode to Erdős}, Infosys Science Foundation Series in
+Mathematical Sciences, Springer, Singapore, 2025, Chapter~3: \emph{Theorem of
+Sylvester---Extensions and Refinements}.
+
+\bibitem{Shorey74}
+T.~N.~Shorey, \emph{On gaps between numbers with a large prime factor. II}, Acta Arith.\ 25 (1974),
+365--373.
+
+\bibitem{Shorey76}
+T.~N.~Shorey, \emph{On linear forms in the logarithms of algebraic numbers}, Acta Arith.\ 30
+(1976), 27--42.
+
+\bibitem{Shorey00}
+T.~N.~Shorey, \emph{Exponential Diophantine equations involving products of consecutive integers
+and related equations}, in: Number Theory (R.~P.~Bambah, V.~C.~Dumir and R.~J.~Hans-Gill, eds.),
+Birkhäuser, Basel, 2000, 463--495.
+
+\bibitem{ST76}
+T.~N.~Shorey and R.~Tijdeman, \emph{On the greatest prime factors of polynomials at integer
+points}, Compositio Math.\ 33 (1976), 187--195.
+
+\bibitem{ST07}
+T.~N.~Shorey and R.~Tijdeman, \emph{Prime factors of arithmetic progressions and binomial
+coefficients}, in: Diophantine Geometry (U.~Zannier, ed.), CRM Series 4, Edizioni della Normale,
+Pisa, 2007, 283--296; preprint \url{https://pub.math.leidenuniv.nl/~tijdemanr/shoretij.pdf}.
+
+\bibitem{ST16}
+T.~N.~Shorey and R.~Tijdeman, \emph{Arithmetic properties of blocks of consecutive integers}, in:
+From Arithmetic to Zeta-Functions (J.~Sander, J.~Steuding and R.~Steuding, eds.), Springer, 2016,
+455--471; arXiv:1612.05438.
+
+\bibitem{Stanley}
+R.~P.~Stanley, \emph{Enumerative Combinatorics, Vol.~2}, Cambridge Stud.\ Adv.\ Math.\ 62,
+Cambridge Univ.\ Press, 1999.
+
+\bibitem{Sylvester}
+J.~J.~Sylvester, \emph{On arithmetical series}, Messenger Math.\ 21 (1892), 1--19, 87--120.
+
+\bibitem{Tijdeman72}
+R.~Tijdeman, \emph{On the maximal distance of numbers with a large prime factor}, J. London Math.\
+Soc.\ (2) 5 (1972), 313--320.
+
+\bibitem{Turk80}
+J.~Turk, \emph{Prime divisors of polynomials at consecutive integers}, J. Reine Angew.\ Math.\
+319 (1980), 142--152.
+
+\bibitem{Turk80b}
+J.~Turk, \emph{Multiplicative properties of integers in short intervals}, Indag.\ Math.\ 42
+(1980), 429--436.
+
+\end{thebibliography}
+
+\end{document}
