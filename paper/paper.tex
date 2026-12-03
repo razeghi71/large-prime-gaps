@@ -1070,8 +1070,8 @@ root of the repository, the single command
 \texttt{scripts/verify.sh}
 \end{center}
 builds the library, prints the axioms used by every theorem listed below, compares them with the
-expected list, and rejects any occurrence of \texttt{sorry}, \texttt{admit}, \texttt{axiom},
-\texttt{native\_decide} or \texttt{implemented\_by}. Every listed theorem depends only on Lean's
+expected list, and rejects any use of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide} or
+\texttt{implemented\_by} and any \texttt{axiom} declaration. Every listed theorem depends only on Lean's
 standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
 \subsection{Assumptions}
