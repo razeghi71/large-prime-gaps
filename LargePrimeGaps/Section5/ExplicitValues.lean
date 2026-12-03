@@ -15,48 +15,50 @@ These numbers are not used in the proof of Theorem 1.1; they are checked here as
   `g/h = ℓ^{4/3}/(log ℓ)^{1/3}`.
 * `table_2_5`, `table_3`, `table_4`, `table_6`, `table_10`, `table_20`, `table_30`: enclosures of
   `tableBound` at the seven values of `ℓ` of the table; each lower end is the printed value.
-* `langevinG ℓ = (18.01)^{-1} ℓ L₂*/log L₂*` in units of `g/h`: `langevin_range` (between
+* `langevinAtSwitch ℓ = (18.01)^{-1} ℓ L₂*/log L₂*` in units of `g/h`: `langevin_range` (between
   `0.10` and `0.149` on `[10^{2.5}, 10^{30}]`) and `langevin_gt_148` (above `0.148` at
   `ℓ = 10^{30}`, so `0.149` cannot be replaced by `0.148`).
 
-Method: `tableBound ℓ = Ets (ℓ^{1/3}, (log ℓ)^{1/3}, log 2, log (20e²), log 4)`
-(`tableBound_eq`); `Ets_ge` and `Ets_le` bound it monotonically from rational enclosures of the
-arguments; `norm_num` checks the remaining rational inequalities.
+Method: `tableBound ℓ = tableBoundTS (ℓ^{1/3}, (log ℓ)^{1/3}, log 2, log (20e²), log 4)`
+(`tableBound_eq`); `tableBoundTS_ge` and `tableBoundTS_le` bound it monotonically from rational
+enclosures of the arguments; `norm_num` checks the remaining rational inequalities.
 -/
 
 namespace LargePrimeGaps
 
 open Real
 
-/-- `L₂* = ℓ^{1/3} (log ℓ)^{2/3}`. -/
-noncomputable def L2s (ℓ : ℝ) : ℝ := ℓ ^ ((1 : ℝ) / 3) * log ℓ ^ ((2 : ℝ) / 3)
+/-- `L₂*` in the paper, `ℓ^{1/3} (log ℓ)^{2/3}`: the switching point between ranges III and IV
+(in the variable `log₂ x`). -/
+noncomputable def logLogSwitch (ℓ : ℝ) : ℝ := ℓ ^ ((1 : ℝ) / 3) * log ℓ ^ ((2 : ℝ) / 3)
 
 /-- `L₂* + log 2/ℓ^{4/3}`, the upper bound for `log₂ m` on range III. -/
-noncomputable def topIII (ℓ : ℝ) : ℝ := L2s ℓ + log 2 / ℓ ^ ((4 : ℝ) / 3)
+noncomputable def rangeIIIMaxLogLog (ℓ : ℝ) : ℝ := logLogSwitch ℓ + log 2 / ℓ ^ ((4 : ℝ) / 3)
 
 /-- The range-III bound `(0.7 − 1/K − 4/ℓ) h ℓ/((6/K + Ξ) log 4)`,
-`Ξ = 4β + 1/ℓ + (2Λ/ℓ)^{1/2}`, at `K = ℓ^{1/3}`, `β = topIII ℓ/ℓ`,
-`Λ = topIII ℓ + log(20e²)`, in units of `g = h ℓ^{4/3}/(log ℓ)^{1/3}`. -/
+`Ξ = 4β + 1/ℓ + (2Λ/ℓ)^{1/2}`, at `K = ℓ^{1/3}`, `β = rangeIIIMaxLogLog ℓ/ℓ`,
+`Λ = rangeIIIMaxLogLog ℓ + log(20e²)`, in units of `g = h ℓ^{4/3}/(log ℓ)^{1/3}`. -/
 noncomputable def tableBound (ℓ : ℝ) : ℝ :=
   (7 / 10 - 1 / ℓ ^ ((1 : ℝ) / 3) - 4 / ℓ) * ℓ /
-    ((6 / ℓ ^ ((1 : ℝ) / 3) + (4 * (topIII ℓ / ℓ) + 1 / ℓ +
-      √(2 * (topIII ℓ + log (20 * exp 2)) / ℓ))) * log 4) /
+    ((6 / ℓ ^ ((1 : ℝ) / 3) + (4 * (rangeIIIMaxLogLog ℓ / ℓ) + 1 / ℓ +
+      √(2 * (rangeIIIMaxLogLog ℓ + log (20 * exp 2)) / ℓ))) * log 4) /
     (ℓ ^ ((4 : ℝ) / 3) / log ℓ ^ ((1 : ℝ) / 3))
 
 /-- `tableBound` in the variables `t = ℓ^{1/3}`, `s = (log ℓ)^{1/3}`, `l2 = log 2`,
 `c = log(20e²)`, `L4 = log 4`. -/
-noncomputable def Ets (t s l2 c L4 : ℝ) : ℝ :=
+noncomputable def tableBoundTS (t s l2 c L4 : ℝ) : ℝ :=
   (7 / 10 - 1 / t - 4 / t ^ 3) * s /
     (t * (6 / t + 4 * s ^ 2 / t ^ 2 + 4 * l2 / t ^ 7 + 1 / t ^ 3 +
       √(2 * s ^ 2 / t ^ 2 + 2 * l2 / t ^ 7 + 2 * c / t ^ 3)) * L4)
 
-/-- `tableBound ℓ = Ets (ℓ^{1/3}, (log ℓ)^{1/3}, log 2, log (20e²), log 4)`. -/
+/-- `tableBound ℓ = tableBoundTS (ℓ^{1/3}, (log ℓ)^{1/3}, log 2, log (20e²), log 4)`. -/
 theorem tableBound_eq {ℓ : ℝ} (hℓ : 1 < ℓ) :
-    tableBound ℓ = Ets (ℓ ^ ((1 : ℝ) / 3)) (log ℓ ^ ((1 : ℝ) / 3)) (log 2) (log (20 * exp 2))
+    tableBound ℓ =
+        tableBoundTS (ℓ ^ ((1 : ℝ) / 3)) (log ℓ ^ ((1 : ℝ) / 3)) (log 2) (log (20 * exp 2))
       (log 4) := by
   have hℓ0 : 0 ≤ ℓ := by linarith
   have hl0 : 0 ≤ log ℓ := log_nonneg hℓ.le
-  unfold tableBound topIII L2s Ets
+  unfold tableBound rangeIIIMaxLogLog logLogSwitch tableBoundTS
   have h3 : ℓ = (ℓ ^ ((1 : ℝ) / 3)) ^ 3 := by rw [rpow_third_pow hℓ0]; norm_num
   have h4 : ℓ ^ ((4 : ℝ) / 3) = (ℓ ^ ((1 : ℝ) / 3)) ^ 4 := by
     rw [rpow_third_pow hℓ0]; norm_num
@@ -79,12 +81,13 @@ theorem tableBound_eq {ℓ : ℝ} (hℓ : 1 < ℓ) :
   ring
 
 /-- `a / y ^ n ≤ b / x ^ n` for `a ≤ b` and `0 < x ≤ y`. -/
-theorem frac_le {a b x y : ℝ} {n : ℕ} (hb : 0 ≤ b) (hab : a ≤ b) (hx : 0 < x) (hxy : x ≤ y) :
+theorem div_pow_le_div_pow {a b x y : ℝ} {n : ℕ} (hb : 0 ≤ b) (hab : a ≤ b)
+    (hx : 0 < x) (hxy : x ≤ y) :
     a / y ^ n ≤ b / x ^ n :=
   div_le_div₀ hb hab (pow_pos hx n) (pow_le_pow_left₀ hx.le hxy n)
 
-/-- Lower bound for `Ets` from rational bounds on its arguments. -/
-theorem Ets_ge {t s l2 c L4 ta tb sa sb l2b cb L4b R v : ℝ}
+/-- Lower bound for `tableBoundTS` from rational bounds on its arguments. -/
+theorem tableBoundTS_ge {t s l2 c L4 ta tb sa sb l2b cb L4b R v : ℝ}
     (hta : 1 ≤ ta) (ht : ta ≤ t) (ht' : t ≤ tb) (hsa : 0 ≤ sa) (hs : sa ≤ s) (hs' : s ≤ sb)
     (hl20 : 0 ≤ l2) (hl2 : l2 ≤ l2b) (hc0 : 0 ≤ c) (hc : c ≤ cb) (hL40 : 0 < L4)
     (hL4 : L4 ≤ L4b) (hR0 : 0 ≤ R)
@@ -92,27 +95,29 @@ theorem Ets_ge {t s l2 c L4 ta tb sa sb l2b cb L4b R v : ℝ}
     (hnum : 0 ≤ 7 / 10 - 1 / ta - 4 / ta ^ 3) (hv0 : 0 ≤ v)
     (hv : v * (tb * (6 / ta + 4 * sb ^ 2 / ta ^ 2 + 4 * l2b / ta ^ 7 + 1 / ta ^ 3 + R) * L4b) ≤
       (7 / 10 - 1 / ta - 4 / ta ^ 3) * sa) :
-    v ≤ Ets t s l2 c L4 := by
+    v ≤ tableBoundTS t s l2 c L4 := by
   have hta0 : 0 < ta := by linarith
   have ht0 : 0 < t := by linarith
   have htb0 : 0 ≤ tb := by linarith
   have hs0 : 0 ≤ s := by linarith
   have hss : s ^ 2 ≤ sb ^ 2 := pow_le_pow_left₀ hs0 hs' 2
-  unfold Ets
+  unfold tableBoundTS
   have hsq : √(2 * s ^ 2 / t ^ 2 + 2 * l2 / t ^ 7 + 2 * c / t ^ 3) ≤ R := by
     rw [Real.sqrt_le_left hR0]
     refine le_trans ?_ hR
-    exact add_le_add (add_le_add (frac_le (by positivity) (by linarith) hta0 ht)
-      (frac_le (by linarith) (by linarith) hta0 ht)) (frac_le (by linarith) (by linarith) hta0 ht)
+    exact add_le_add (add_le_add (div_pow_le_div_pow (by positivity) (by linarith) hta0 ht)
+      (div_pow_le_div_pow (by linarith) (by linarith) hta0 ht))
+          (div_pow_le_div_pow (by linarith) (by linarith) hta0 ht)
   have hA : 6 / t + 4 * s ^ 2 / t ^ 2 + 4 * l2 / t ^ 7 + 1 / t ^ 3 +
       √(2 * s ^ 2 / t ^ 2 + 2 * l2 / t ^ 7 + 2 * c / t ^ 3) ≤
       6 / ta + 4 * sb ^ 2 / ta ^ 2 + 4 * l2b / ta ^ 7 + 1 / ta ^ 3 + R := by
     have h6 : 6 / t ≤ 6 / ta := div_le_div_of_nonneg_left (by norm_num) hta0 ht
-    have h2 := frac_le (a := 4 * s ^ 2) (n := 2) (by positivity : (0 : ℝ) ≤ 4 * sb ^ 2)
+    have h2 := div_pow_le_div_pow (a := 4 * s ^ 2) (n := 2) (by positivity : (0 : ℝ) ≤ 4 * sb ^ 2)
       (by linarith) hta0 ht
-    have h7 := frac_le (a := 4 * l2) (n := 7) (by linarith : (0 : ℝ) ≤ 4 * l2b) (by linarith)
+    have h7 := div_pow_le_div_pow (a := 4 * l2) (n := 7)
+        (by linarith : (0 : ℝ) ≤ 4 * l2b) (by linarith)
       hta0 ht
-    have h3 := frac_le (n := 3) (by norm_num : (0 : ℝ) ≤ 1) le_rfl hta0 ht
+    have h3 := div_pow_le_div_pow (n := 3) (by norm_num : (0 : ℝ) ≤ 1) le_rfl hta0 ht
     linarith
   have hA0 : 0 < 6 / t + 4 * s ^ 2 / t ^ 2 + 4 * l2 / t ^ 7 + 1 / t ^ 3 +
       √(2 * s ^ 2 / t ^ 2 + 2 * l2 / t ^ 7 + 2 * c / t ^ 3) := by
@@ -126,13 +131,13 @@ theorem Ets_ge {t s l2 c L4 ta tb sa sb l2b cb L4b R v : ℝ}
     (mul_nonneg htb0 (hA0.le.trans hA))
   have hN : (7 / 10 - 1 / ta - 4 / ta ^ 3) * sa ≤ (7 / 10 - 1 / t - 4 / t ^ 3) * s := by
     have h1 : 1 / t ≤ 1 / ta := one_div_le_one_div_of_le hta0 ht
-    have h2 : 4 / t ^ 3 ≤ 4 / ta ^ 3 := frac_le (by norm_num) le_rfl hta0 ht
+    have h2 : 4 / t ^ 3 ≤ 4 / ta ^ 3 := div_pow_le_div_pow (by norm_num) le_rfl hta0 ht
     exact mul_le_mul (by linarith) hs hsa (by linarith)
   rw [le_div_iff₀ (mul_pos (mul_pos ht0 hA0) hL40)]
   exact (mul_le_mul_of_nonneg_left hD hv0).trans (hv.trans hN)
 
-/-- Upper bound for `Ets` from rational bounds on its arguments. -/
-theorem Ets_le {t s l2 c L4 ta tb sa sb l2a ca L4a R w : ℝ}
+/-- Upper bound for `tableBoundTS` from rational bounds on its arguments. -/
+theorem tableBoundTS_le {t s l2 c L4 ta tb sa sb l2a ca L4a R w : ℝ}
     (hta : 1 ≤ ta) (ht : ta ≤ t) (ht' : t ≤ tb) (hsa : 0 ≤ sa) (hs : sa ≤ s) (hs' : s ≤ sb)
     (hl2a : 0 ≤ l2a) (hl2 : l2a ≤ l2) (hca : 0 ≤ ca) (hc : ca ≤ c) (hL4a : 0 < L4a)
     (hL4 : L4a ≤ L4) (hR0 : 0 ≤ R)
@@ -140,30 +145,32 @@ theorem Ets_le {t s l2 c L4 ta tb sa sb l2a ca L4a R w : ℝ}
     (hnum : 0 ≤ 7 / 10 - 1 / ta - 4 / ta ^ 3)
     (hw : (7 / 10 - 1 / tb - 4 / tb ^ 3) * sb ≤
       w * (ta * (6 / tb + 4 * sa ^ 2 / tb ^ 2 + 4 * l2a / tb ^ 7 + 1 / tb ^ 3 + R) * L4a)) :
-    Ets t s l2 c L4 ≤ w := by
+    tableBoundTS t s l2 c L4 ≤ w := by
   have hta0 : 0 < ta := by linarith
   have ht0 : 0 < t := by linarith
   have htb0 : 0 < tb := by linarith
   have hs0 : 0 ≤ s := by linarith
   have hss : sa ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ hsa hs 2
-  unfold Ets
+  unfold tableBoundTS
   have hX0 : 0 ≤ 2 * s ^ 2 / t ^ 2 + 2 * l2 / t ^ 7 + 2 * c / t ^ 3 :=
     add_nonneg (add_nonneg (by positivity) (div_nonneg (by linarith) (by positivity)))
       (div_nonneg (by linarith) (by positivity))
   have hsq : R ≤ √(2 * s ^ 2 / t ^ 2 + 2 * l2 / t ^ 7 + 2 * c / t ^ 3) := by
     rw [Real.le_sqrt hR0 hX0]
     refine hR.trans ?_
-    exact add_le_add (add_le_add (frac_le (by positivity) (by linarith) ht0 ht')
-      (frac_le (by linarith) (by linarith) ht0 ht')) (frac_le (by linarith) (by linarith) ht0 ht')
+    exact add_le_add (add_le_add (div_pow_le_div_pow (by positivity) (by linarith) ht0 ht')
+      (div_pow_le_div_pow (by linarith) (by linarith) ht0 ht'))
+          (div_pow_le_div_pow (by linarith) (by linarith) ht0 ht')
   have hA : 6 / tb + 4 * sa ^ 2 / tb ^ 2 + 4 * l2a / tb ^ 7 + 1 / tb ^ 3 + R ≤
       6 / t + 4 * s ^ 2 / t ^ 2 + 4 * l2 / t ^ 7 + 1 / t ^ 3 +
       √(2 * s ^ 2 / t ^ 2 + 2 * l2 / t ^ 7 + 2 * c / t ^ 3) := by
     have h6 : 6 / tb ≤ 6 / t := div_le_div_of_nonneg_left (by norm_num) ht0 ht'
-    have h2 := frac_le (a := 4 * sa ^ 2) (n := 2) (by positivity : (0 : ℝ) ≤ 4 * s ^ 2)
+    have h2 := div_pow_le_div_pow (a := 4 * sa ^ 2) (n := 2) (by positivity : (0 : ℝ) ≤ 4 * s ^ 2)
       (by linarith) ht0 ht'
-    have h7 := frac_le (a := 4 * l2a) (n := 7) (by linarith : (0 : ℝ) ≤ 4 * l2) (by linarith)
+    have h7 := div_pow_le_div_pow (a := 4 * l2a) (n := 7)
+        (by linarith : (0 : ℝ) ≤ 4 * l2) (by linarith)
       ht0 ht'
-    have h3 := frac_le (n := 3) (by norm_num : (0 : ℝ) ≤ 1) le_rfl ht0 ht'
+    have h3 := div_pow_le_div_pow (n := 3) (by norm_num : (0 : ℝ) ≤ 1) le_rfl ht0 ht'
     linarith
   have hAa : 0 < 6 / tb + 4 * sa ^ 2 / tb ^ 2 + 4 * l2a / tb ^ 7 + 1 / tb ^ 3 + R := by
     have : 0 ≤ 4 * l2a / tb ^ 7 := div_nonneg (by linarith) (by positivity)
@@ -175,11 +182,11 @@ theorem Ets_le {t s l2 c L4 ta tb sa sb l2a ca L4a R w : ℝ}
     (mul_nonneg ht0.le (hAa.le.trans hA))
   have hnt : 0 ≤ 7 / 10 - 1 / t - 4 / t ^ 3 := by
     have h1 : 1 / t ≤ 1 / ta := one_div_le_one_div_of_le hta0 ht
-    have h2 : 4 / t ^ 3 ≤ 4 / ta ^ 3 := frac_le (by norm_num) le_rfl hta0 ht
+    have h2 : 4 / t ^ 3 ≤ 4 / ta ^ 3 := div_pow_le_div_pow (by norm_num) le_rfl hta0 ht
     linarith
   have hN : (7 / 10 - 1 / t - 4 / t ^ 3) * s ≤ (7 / 10 - 1 / tb - 4 / tb ^ 3) * sb := by
     have h1 : 1 / tb ≤ 1 / t := one_div_le_one_div_of_le ht0 ht'
-    have h2 : 4 / tb ^ 3 ≤ 4 / t ^ 3 := frac_le (by norm_num) le_rfl ht0 ht'
+    have h2 : 4 / tb ^ 3 ≤ 4 / t ^ 3 := div_pow_le_div_pow (by norm_num) le_rfl ht0 ht'
     exact mul_le_mul (by linarith) hs' hs0 (by linarith)
   have hDa : 0 < ta * (6 / tb + 4 * sa ^ 2 / tb ^ 2 + 4 * l2a / tb ^ 7 + 1 / tb ^ 3 + R) * L4a :=
     mul_pos (mul_pos hta0 hAa) hL4a
@@ -236,11 +243,11 @@ theorem table_entry {ℓ k ea eb ta tb sa sb R R' lo hi : ℝ} (hℓ : 1 < ℓ) 
     (by rw [hlog]; nlinarith)
   rw [tableBound_eq hℓ]
   constructor
-  · exact Ets_ge (l2b := 0.6931471808) (cb := 0.6931471808 + 2.302585094 + 2)
+  · exact tableBoundTS_ge (l2b := 0.6931471808) (cb := 0.6931471808 + 2.302585094 + 2)
       (L4b := 2 * 0.6931471808) hta ht1 ht2 hsa hs1 hs2 (by linarith) l2b.le
       (by rw [hc]; linarith) (by rw [hc]; linarith) (by rw [hL4]; linarith)
       (by rw [hL4]; linarith) hR0 hR hnum hlo0 hlo
-  · exact Ets_le (l2a := 0.6931471803) (ca := 0.6931471803 + 2.302585092 + 2)
+  · exact tableBoundTS_le (l2a := 0.6931471803) (ca := 0.6931471803 + 2.302585092 + 2)
       (L4a := 2 * 0.6931471803) hta ht1 ht2 hsa hs1 hs2 (by norm_num) l2a.le (by norm_num)
       (by rw [hc]; linarith) (by norm_num) (by rw [hL4]; linarith) hR'0 hR' hnum hhi
 
@@ -330,17 +337,18 @@ theorem table_30 : (1755 / 10000 : ℝ) ≤ tableBound ((10 : ℝ) ^ 30) ∧
 
 /-- The Langevin bound `(18.01)^{-1} h ℓ L₂*/log L₂*` in units of
 `g = h ℓ^{4/3}/(log ℓ)^{1/3}`. -/
-noncomputable def langevinG (ℓ : ℝ) : ℝ :=
-  1 / 18.01 * ℓ * L2s ℓ / log (L2s ℓ) / (ℓ ^ ((4 : ℝ) / 3) / log ℓ ^ ((1 : ℝ) / 3))
+noncomputable def langevinAtSwitch (ℓ : ℝ) : ℝ :=
+  1 / 18.01 * ℓ * logLogSwitch ℓ / log (logLogSwitch ℓ) /
+      (ℓ ^ ((4 : ℝ) / 3) / log ℓ ^ ((1 : ℝ) / 3))
 
-/-- `langevinG ℓ = 3 / (18.01 (1 + 2 log₂ ℓ / log ℓ))`. -/
-theorem langevinG_eq {ℓ : ℝ} (hℓ : exp 1 < ℓ) :
-    langevinG ℓ = 3 / (18.01 * (1 + 2 * (log (log ℓ) / log ℓ))) := by
+/-- `langevinAtSwitch ℓ = 3 / (18.01 (1 + 2 log₂ ℓ / log ℓ))`. -/
+theorem langevinAtSwitch_eq {ℓ : ℝ} (hℓ : exp 1 < ℓ) :
+    langevinAtSwitch ℓ = 3 / (18.01 * (1 + 2 * (log (log ℓ) / log ℓ))) := by
   have hℓ0 : 0 < ℓ := (exp_pos 1).trans hℓ
   have hu1 : 1 < log ℓ := by rw [lt_log_iff_exp_lt hℓ0]; exact hℓ
   have hu0 : 0 < log ℓ := by linarith
   have hlogu : 0 < log (log ℓ) := log_pos hu1
-  unfold langevinG L2s
+  unfold langevinAtSwitch logLogSwitch
   have hlogL : log (ℓ ^ ((1 : ℝ) / 3) * log ℓ ^ ((2 : ℝ) / 3)) =
       log ℓ / 3 + 2 / 3 * log (log ℓ) := by
     rw [log_mul (rpow_pos_of_pos hℓ0 _).ne' (rpow_pos_of_pos hu0 _).ne', log_rpow hℓ0,
@@ -379,13 +387,13 @@ theorem log_rpow_ten {ℓ : ℝ} (h1 : (10 : ℝ) ^ ((5 : ℝ) / 2) ≤ ℓ) (h2
 /-- **Langevin range** (paper, corrected): for `10^{2.5} ≤ ℓ ≤ 10^{30}`,
 `0.10 ≤ (18.01)^{-1} ℓ L₂*/log L₂* / (g/h) ≤ 0.149`. -/
 theorem langevin_range {ℓ : ℝ} (h1 : (10 : ℝ) ^ ((5 : ℝ) / 2) ≤ ℓ) (h2 : ℓ ≤ 10 ^ 30) :
-    1 / 10 ≤ langevinG ℓ ∧ langevinG ℓ ≤ 149 / 1000 := by
+    1 / 10 ≤ langevinAtSwitch ℓ ∧ langevinAtSwitch ℓ ≤ 149 / 1000 := by
   obtain ⟨hua, hub, hℓe⟩ := log_rpow_ten h1 h2
   obtain ⟨l10a, l10b⟩ := log_ten_bounds
   have l2a := log_two_gt_d9
   have l2b := log_two_lt_d9
   have he3 : exp 1 < 3 := by have := exp_one_lt_d9; norm_num at this; linarith
-  rw [langevinG_eq hℓe]
+  rw [langevinAtSwitch_eq hℓe]
   set u₀ := 5 / 2 * log 10 with hu₀
   set u₁ := 30 * log 10 with hu₁
   set u := log ℓ with hu
@@ -415,12 +423,12 @@ theorem langevin_range {ℓ : ℝ} (h1 : (10 : ℝ) ^ ((5 : ℝ) / 2) ≤ ℓ) (
 
 /-- **The earlier printed upper bound `0.148` was too small**: at `ℓ = 10^{30}` the Langevin
 bound exceeds `0.148 g` (the paper now prints `0.149`). -/
-theorem langevin_gt_148 : 148 / 1000 < langevinG ((10 : ℝ) ^ 30) := by
+theorem langevin_gt_148 : 148 / 1000 < langevinAtSwitch ((10 : ℝ) ^ 30) := by
   obtain ⟨l10a, l10b⟩ := log_ten_bounds
   have l2a := log_two_gt_d9
   have l2b := log_two_lt_d9
   have he3 : exp 1 < 3 := by have := exp_one_lt_d9; norm_num at this; linarith
-  rw [langevinG_eq (by norm_num; linarith), log_pow]
+  rw [langevinAtSwitch_eq (by norm_num; linarith), log_pow]
   push_cast
   set u₁ := 30 * log 10 with hu₁
   have hl1 : log u₁ ≤ 6 * log 2 + (u₁ / 64 - 1) := by

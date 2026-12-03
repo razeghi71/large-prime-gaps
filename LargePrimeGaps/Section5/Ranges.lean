@@ -23,9 +23,10 @@ the numerical conditions "for large `h`" as explicit hypotheses on `t` and `s`;
 * `range4` (range IV, `log₂ (x-1) > t s²`, from `ST76` with `A = 3`, `n = x - 1`):
   `P(x, h) ≥ c_ST h t⁴ / (3 s)`; `range4_sharp` gives `c_ST (3 - 3ε)`.
 
-The seams between the notations of the sources are `Pj_le_Pxh` (Sander's block
-`u, …, u + k` with `k = h - 1`), `PB_eq` (Theorem A's block with `m = x + h - 1`) and
-`prod_Icc_eq` (the block `∏_{i=1}^h (n + i)` of `ST76` with `n = x - 1`), all in `Defs.lean`.
+The seams between the notations of the sources are `runLargestPrimeWithPower_le_runLargestPrime`
+(Sander's block `u, …, u + k` with `k = h - 1`), `blockLargestPrime_eq_runLargestPrime` (Theorem A's
+block with `m = x + h - 1`) and `prod_Icc_sub_one_add_eq` (the block `∏_{i=1}^h (n + i)` of `ST76`
+with `n = x - 1`), all in `Defs.lean`.
 -/
 
 namespace LargePrimeGaps
@@ -41,7 +42,7 @@ theorem log_two_le_one : log (2 : ℝ) ≤ 1 := by
 theorem range1 {y₀ h x : ℕ}
     (hy : ∀ y : ℕ, y₀ ≤ y → ∃ p : ℕ, p.Prime ∧ (y : ℝ) - (y : ℝ) ^ (0.525 : ℝ) ≤ p ∧ p ≤ y)
     (hy₀ : y₀ ≤ h) (h2048 : 2048 ≤ h) (hx : h < x) (hx2 : x ^ 2 ≤ 4 * h ^ 3) :
-    (x : ℝ) ≤ Pxh x h := by
+    (x : ℝ) ≤ runLargestPrime x h := by
   obtain ⟨p, hp, hlo, hhi⟩ := hy (x + h - 1) (by omega)
   have hYR : ((x + h - 1 : ℕ) : ℝ) = x + h - 1 := by
     rw [Nat.cast_sub (by omega)]; push_cast; ring
@@ -74,7 +75,7 @@ theorem range1 {y₀ h x : ℕ}
     have : (x : ℝ) ≤ p := by rw [hY] at hpow; linarith
     exact_mod_cast this
   have hpx : x + (p - x) = p := by omega
-  have := le_Pxh (x := x) (h := h) (by omega) hp (show p - x < h by omega) (by rw [hpx])
+  have := le_runLargestPrime (x := x) (h := h) (by omega) hp (show p - x < h by omega) (by rw [hpx])
   exact_mod_cast hxp.trans this
 
 /-- **Range II**, with Sander's constants `δ, k_S, c₇, C` for `j = 1`,
@@ -82,11 +83,11 @@ theorem range1 {y₀ h x : ℕ}
 theorem range2 {δ c₇ C : ℝ} {kS : ℕ} (hδ : 0 < δ) (hc₇ : 0 < c₇) (hC : 0 < C)
     (hSan : ∀ k u : ℕ, kS < k → (k : ℝ) ^ (1 + (1 / 2 : ℝ)) ≤ u →
       (u : ℝ) ≤ (k : ℝ) ^ (δ * √(log k / log (log k))) →
-      C * (k : ℝ) ^ (1 / ((1 : ℕ) : ℝ) + c₇ * (log k / log u) ^ 2) ≤ Pj 1 u k)
+      C * (k : ℝ) ^ (1 / ((1 : ℕ) : ℝ) + c₇ * (log k / log u) ^ 2) ≤ runLargestPrimeWithPower 1 u k)
     {h x : ℕ} {t : ℝ} (hk : kS + 1 < h) (hx : h < x) (hx2 : 4 * h ^ 3 < x ^ 2)
     (hℓ : log h = t ^ 3) (ht : 2 ≤ t) (hlogt : 96 * log t ≤ δ ^ 2 * t)
     (hexp : t ^ 4 ≤ C / 2 * exp (c₇ * t / 32)) (hlx : log x ≤ t ^ 4 + 1) :
-    h * t ^ 4 ≤ Pxh x h := by
+    h * t ^ 4 ≤ runLargestPrime x h := by
   have hkS : kS < h - 1 := by omega
   have hH : (2 : ℝ) ≤ h := by exact_mod_cast (show 2 ≤ h by omega)
   have hkR : ((h - 1 : ℕ) : ℝ) = h - 1 := by rw [Nat.cast_sub (by omega)]; simp
@@ -167,17 +168,19 @@ theorem range2 {δ c₇ C : ℝ} {kS : ℕ} (hδ : 0 < δ) (hc₇ : 0 < c₇) (h
         rw [hkR]; linarith
     _ = C * ((h - 1 : ℕ) : ℝ) ^ (1 + c₇ * (κ / (t ^ 4 + 1)) ^ 2) := by rw [hval]; ring
     _ ≤ C * ((h - 1 : ℕ) : ℝ) ^ (1 / ((1 : ℕ) : ℝ) + c₇ * (κ / log x) ^ 2) := by gcongr
-    _ ≤ Pj 1 x (h - 1) := hSan (h - 1) x hkS hc1 hc2
-    _ ≤ Pxh x h := by exact_mod_cast Pj_le_Pxh (x := x) (h := h) (by omega) (by omega)
+    _ ≤ runLargestPrimeWithPower 1 x (h - 1) := hSan (h - 1) x hkS hc1 hc2
+    _ ≤ runLargestPrime x h :=
+        by exact_mod_cast runLargestPrimeWithPower_le_runLargestPrime (x := x) (h := h)
+            (by omega) (by omega)
 
 /-- Range III: the hypotheses `l ≥ 4 (log m)² log₂ m / ε` and `N ≥ 2` of Theorem A for
 `ε = 1/10`, `l = h`, `m = x + h - 1`. -/
-theorem range3_hyps {h x : ℕ} {t s : ℝ} (h16 : 16 ≤ h) (hx : h < x) (hℓ : log h = t ^ 3)
+theorem range3_theoremA_hyps {h x : ℕ} {t s : ℝ} (h16 : 16 ≤ h) (hx : h < x) (hℓ : log h = t ^ 3)
     (ht : 10 ≤ t) (hs : 1 ≤ s) (hst : s ^ 3 ≤ t)
     (hlo : t ^ 4 ≤ log ((x - 1 : ℕ) : ℝ)) (hhi : log (log ((x - 1 : ℕ) : ℝ)) ≤ t * s ^ 2) :
     t ^ 4 ≤ log ((x + h - 1 : ℕ) : ℝ) ∧ log (log ((x + h - 1 : ℕ) : ℝ)) ≤ t * s ^ 2 + 1 ∧
       4 * log ((x + h - 1 : ℕ) : ℝ) ^ 2 * log (log ((x + h - 1 : ℕ) : ℝ)) / (1 / 10) ≤
-        (h : ℝ) ∧ 2 ≤ Nf (x + h - 1) h := by
+        (h : ℝ) ∧ 2 ≤ nodeCount (x + h - 1) h := by
   have hHR : (16 : ℝ) ≤ h := by exact_mod_cast h16
   have hXh : (h : ℝ) ≤ ((x - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : h ≤ x - 1)
   have hmX : ((x - 1 : ℕ) : ℝ) ≤ ((x + h - 1 : ℕ) : ℝ) := by
@@ -221,7 +224,7 @@ theorem range3_hyps {h x : ℕ} {t s : ℝ} (h16 : 16 ≤ h) (hx : h < x) (hℓ 
       _ = exp (6 + L + L + L) := by rw [exp_add, exp_add, exp_add]; ring
       _ ≤ exp (t ^ 3) := exp_le_exp.2 hL
       _ = h := hH.symm
-  · unfold Nf betaf
+  · unfold nodeCount logLogRatio
     apply Nat.le_floor
     have hℓ0 : 0 < log (h : ℝ) := by rw [hℓ]; positivity
     rw [← hM, show 1 + (1 + 2 * (log M / log (h : ℝ))) * log (h : ℝ) =
@@ -239,7 +242,7 @@ theorem range3_hyps {h x : ℕ} {t s : ℝ} (h16 : 16 ≤ h) (hx : h < x) (hℓ 
     linarith
 
 /-- Range III: the factor `6/K + Ξ`, with `ℓ = t³`. -/
-theorem xi_bound {t s β Λ : ℝ} (ht : 10 ≤ t) (hs : 1 ≤ s) (hst : s ^ 3 ≤ t)
+theorem rangeIII_xi_le {t s β Λ : ℝ} (ht : 10 ≤ t) (hs : 1 ≤ s) (hst : s ^ 3 ≤ t)
     (hβ : β ≤ (t * s ^ 2 + 1) / t ^ 3) (hΛ : Λ ≤ 22 + t * s ^ 2) :
     4 * β + 1 / t ^ 3 + √(2 * Λ / t ^ 3) ≤ 16 * s / t := by
   have hs2 : s ^ 2 ≤ t := by nlinarith
@@ -268,7 +271,7 @@ theorem xi_bound {t s β Λ : ℝ} (ht : 10 ≤ t) (hs : 1 ≤ s) (hst : s ^ 3 �
   linarith
 
 /-- Range III: from the conclusion of Theorem A to `h t⁴ / (88 s)`. -/
-theorem range3_final {t s K M J Ξ H : ℝ} (ht : 10 ≤ t) (hs : 1 ≤ s) (hH : 0 < H)
+theorem range3_of_theoremA_bound {t s K M J Ξ H : ℝ} (ht : 10 ≤ t) (hs : 1 ≤ s) (hH : 0 < H)
     (hKt : t ≤ K) (hMK : M = K * t ^ 3) (hJ0 : 0 < J) (hJ : J ≤ 6 + K * Ξ)
     (hΞ : Ξ ≤ 16 * s / t) :
     H * t ^ 4 / (88 * s) ≤ (1 - 3 * (1 / 10) - 1 / K - 4 / t ^ 3) * H * M / (J * log 4) := by
@@ -302,48 +305,50 @@ theorem range3_final {t s K M J Ξ H : ℝ} (ht : 10 ≤ t) (hs : 1 ≤ s) (hH :
         (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hF hH.le) hM0)
         (mul_pos hJ0 hlog40) hQ
 
-/-- Range III: the conclusion of Theorem A (`PB_bound`, `ε = 1/10`, `l = h`,
+/-- Range III: the conclusion of Theorem A (`blockLargestPrime_lower_bound`, `ε = 1/10`, `l = h`,
 `m = x + h - 1`) with the quantities `K, J*, β, Λ, log m` bounded in terms of `t, s`
 (§5.2, range III). -/
-theorem range3_data {h x : ℕ} {t s : ℝ} (h16 : 16 ≤ h) (hx : h < x) (hℓ : log h = t ^ 3)
+theorem range3_theoremA_bound_ts {h x : ℕ} {t s : ℝ} (h16 : 16 ≤ h) (hx : h < x)
+    (hℓ : log h = t ^ 3)
     (ht : 10 ≤ t) (hs : 1 ≤ s) (hst : s ^ 3 ≤ t)
     (hlo : t ^ 4 ≤ log ((x - 1 : ℕ) : ℝ)) (hhi : log (log ((x - 1 : ℕ) : ℝ)) ≤ t * s ^ 2) :
     ∃ K J β Λ M : ℝ, t ≤ K ∧ M = K * t ^ 3 ∧ 0 < J ∧
       J ≤ 6 + K * (4 * β + 1 / t ^ 3 + √(2 * Λ / t ^ 3)) ∧
       β ≤ (t * s ^ 2 + 1) / t ^ 3 ∧ Λ ≤ 22 + t * s ^ 2 ∧
-      (1 - 3 * (1 / 10) - 1 / K - 4 / t ^ 3) * h * M / (J * log 4) < Pxh x h := by
-  obtain ⟨hMlo, hlogM, hl, hN⟩ := range3_hyps h16 hx hℓ ht hs hst hlo hhi
+      (1 - 3 * (1 / 10) - 1 / K - 4 / t ^ 3) * h * M / (J * log 4) < runLargestPrime x h := by
+  obtain ⟨hMlo, hlogM, hl, hN⟩ := range3_theoremA_hyps h16 hx hℓ ht hs hst hlo hhi
   have hm16 : 16 ≤ x + h - 1 := by omega
   have hlm : h < x + h - 1 := by omega
   obtain ⟨hJ, hP⟩ :=
-    PB_bound (ε := 1 / 10) (by norm_num) (by norm_num) hm16 (by omega) hlm hl hN
+    blockLargestPrime_lower_bound (ε := 1 / 10) (by norm_num) (by norm_num) hm16
+        (by omega) hlm hl hN
   obtain ⟨-, -, -, -, -, -, hK2, hNK, -, -, -⟩ :=
-    prelim (ε := 1 / 10) (by norm_num) (by norm_num) hm16 (by omega) hl hN
-  rw [PB_eq (by omega)] at hP
+    theoremA_preliminary_bounds (ε := 1 / 10) (by norm_num) (by norm_num) hm16 (by omega) hl hN
+  rw [blockLargestPrime_eq_runLargestPrime (by omega)] at hP
   have ht3 : (0 : ℝ) < t ^ 3 := by positivity
   have hM0 : 0 < log ((x + h - 1 : ℕ) : ℝ) := by
     linarith [show (0 : ℝ) < t ^ 4 by positivity]
-  have hJ0 : (0 : ℝ) < Jstar (x + h - 1) h (1 / 10) := by
-    have : 0 < Jstar (x + h - 1) h (1 / 10) := by
-      unfold Jstar
+  have hJ0 : (0 : ℝ) < exponentCutoff (x + h - 1) h (1 / 10) := by
+    have : 0 < exponentCutoff (x + h - 1) h (1 / 10) := by
+      unfold exponentCutoff
       rw [Nat.ceil_pos]
-      have : 0 ≤ log (2 * Kf (x + h - 1) h) := log_nonneg (by linarith)
-      have : 0 ≤ 2 * Kf (x + h - 1) h * log (2 * Kf (x + h - 1) h) /
+      have : 0 ≤ log (2 * logRatio (x + h - 1) h) := log_nonneg (by linarith)
+      have : 0 ≤ 2 * logRatio (x + h - 1) h * log (2 * logRatio (x + h - 1) h) /
         log (h : ℝ) := by rw [hℓ]; positivity
-      have := sqrt_nonneg ((2 * Kf (x + h - 1) h ^ 2 *
-        Lamf (x + h - 1) (1 / 10) + 4) / log (h : ℝ))
+      have := sqrt_nonneg ((2 * logRatio (x + h - 1) h ^ 2 *
+        lambdaParam (x + h - 1) (1 / 10) + 4) / log (h : ℝ))
       linarith
     exact_mod_cast this
-  have hKdef : Kf (x + h - 1) h = log ((x + h - 1 : ℕ) : ℝ) / t ^ 3 := by
-    rw [Kf, hℓ]
-  have hKt : t ≤ Kf (x + h - 1) h := by
+  have hKdef : logRatio (x + h - 1) h = log ((x + h - 1 : ℕ) : ℝ) / t ^ 3 := by
+    rw [logRatio, hℓ]
+  have hKt : t ≤ logRatio (x + h - 1) h := by
     rw [hKdef, le_div_iff₀ ht3]; nlinarith
-  have hMK : log ((x + h - 1 : ℕ) : ℝ) = Kf (x + h - 1) h * t ^ 3 := by
+  have hMK : log ((x + h - 1 : ℕ) : ℝ) = logRatio (x + h - 1) h * t ^ 3 := by
     rw [hKdef]; field_simp
-  have hβ : betaf (x + h - 1) h ≤ (t * s ^ 2 + 1) / t ^ 3 := by
-    unfold betaf; rw [hℓ]; exact div_le_div_of_nonneg_right hlogM ht3.le
-  have hΛ : Lamf (x + h - 1) (1 / 10) ≤ 22 + t * s ^ 2 := by
-    unfold Lamf
+  have hβ : logLogRatio (x + h - 1) h ≤ (t * s ^ 2 + 1) / t ^ 3 := by
+    unfold logLogRatio; rw [hℓ]; exact div_le_div_of_nonneg_right hlogM ht3.le
+  have hΛ : lambdaParam (x + h - 1) (1 / 10) ≤ 22 + t * s ^ 2 := by
+    unfold lambdaParam
     rw [show 2 * exp 2 * log ((x + h - 1 : ℕ) : ℝ) / (1 / 10) =
         20 * exp 2 * log ((x + h - 1 : ℕ) : ℝ) by ring,
       log_mul (by positivity) hM0.ne', log_mul (by norm_num) (exp_pos 2).ne', log_exp]
@@ -353,20 +358,21 @@ theorem range3_data {h x : ℕ} {t s : ℝ} (h16 : 16 ≤ h) (hx : h < x) (hℓ 
   rw [hℓ] at hJ hP
   exact ⟨_, _, _, _, _, hKt, hMK, hJ0, hJ, hβ, hΛ, hP⟩
 
-/-- **Range III**: Theorem A (`PB_bound`) with `ε = 1/10`,
+/-- **Range III**: Theorem A (`blockLargestPrime_lower_bound`) with `ε = 1/10`,
 `l = h`, `m = x + h - 1`. -/
 theorem range3 {h x : ℕ} {t s : ℝ} (h16 : 16 ≤ h) (hx : h < x) (hℓ : log h = t ^ 3)
     (ht : 10 ≤ t) (hs : 1 ≤ s) (hst : s ^ 3 ≤ t)
     (hlo : t ^ 4 < log ((x - 1 : ℕ) : ℝ)) (hhi : log (log ((x - 1 : ℕ) : ℝ)) ≤ t * s ^ 2) :
-    h * t ^ 4 / (88 * s) ≤ Pxh x h := by
+    h * t ^ 4 / (88 * s) ≤ runLargestPrime x h := by
   obtain ⟨K, J, β, Λ, M, hKt, hMK, hJ0, hJ, hβ, hΛ, hP⟩ :=
-    range3_data h16 hx hℓ ht hs hst hlo.le hhi
-  exact (range3_final ht hs (by positivity) hKt hMK hJ0 hJ (xi_bound ht hs hst hβ hΛ)).trans
+    range3_theoremA_bound_ts h16 hx hℓ ht hs hst hlo.le hhi
+  exact (range3_of_theoremA_bound ht hs (by positivity) hKt hMK hJ0 hJ
+      (rangeIII_xi_le ht hs hst hβ hΛ)).trans
     hP.le
 
 /-- Range III with the paper's constant: the factor `6/K + Ξ` is at most
 `(s/t)(√2 + 4δ)` and `1 - 3ε - 1/K - 4/ℓ ≥ 0.7 - δ` once `t` is large in terms of `δ`. -/
-theorem range3_sharp_final {t s K M J β Λ H δ : ℝ} (hs : 1 ≤ s) (hH : 0 < H)
+theorem range3_sharp_of_theoremA_bound {t s K M J β Λ H δ : ℝ} (hs : 1 ≤ s) (hH : 0 < H)
     (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 10) (htδ : 100 ≤ δ * t) (hsδ : 6 ≤ δ * s)
     (hsδ' : 8 * s ≤ δ * t) (hKt : t ≤ K) (hMK : M = K * t ^ 3) (hJ0 : 0 < J)
     (hJ : J ≤ 6 + K * (4 * β + 1 / t ^ 3 + √(2 * Λ / t ^ 3)))
@@ -447,20 +453,20 @@ theorem range3_sharp {h x : ℕ} {t s δ : ℝ} (h16 : 16 ≤ h) (hx : h < x) (h
     (hlo : t ^ 4 ≤ log ((x - 1 : ℕ) : ℝ)) (hhi : log (log ((x - 1 : ℕ) : ℝ)) ≤ t * s ^ 2)
     (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 10) (htδ : 100 ≤ δ * t) (hsδ : 6 ≤ δ * s)
     (hsδ' : 8 * s ≤ δ * t) :
-    (7 / 10 - δ) / ((√2 + 4 * δ) * log 4) * (h * t ^ 4 / s) ≤ Pxh x h := by
+    (7 / 10 - δ) / ((√2 + 4 * δ) * log 4) * (h * t ^ 4 / s) ≤ runLargestPrime x h := by
   obtain ⟨K, J, β, Λ, M, hKt, hMK, hJ0, hJ, hβ, hΛ, hP⟩ :=
-    range3_data h16 hx hℓ ht hs hst hlo hhi
+    range3_theoremA_bound_ts h16 hx hℓ ht hs hst hlo hhi
   have hH : (0 : ℝ) < h := by exact_mod_cast (show 0 < h by omega)
-  exact (range3_sharp_final hs hH hδ0 hδ1 htδ hsδ hsδ' hKt hMK hJ0 hJ hβ hΛ).trans hP.le
+  exact (range3_sharp_of_theoremA_bound hs hH hδ0 hδ1 htδ hsδ hsδ' hKt hMK hJ0 hJ hβ hΛ).trans hP.le
 
 /-- Range IV, the core estimate: `P(x, h) ≥ c_ST h ℓ L₂*/log L₂*`. -/
 theorem range4_core {cST : ℝ} (hcST : 0 < cST)
     (hST : ∀ n h : ℕ, exp (exp (exp 1)) < n → 2 ≤ h → (h : ℝ) ≤ exp (log (log n) ^ (3 : ℝ)) →
       cST * h * (log (log n) / log (log (log n))) * (log h + log (log (log n))) ≤
-        Pfac (∏ i ∈ Icc 1 h, (n + i)))
+        largestPrimeFactor (∏ i ∈ Icc 1 h, (n + i)))
     {h x : ℕ} {t s : ℝ} (h2 : 2 ≤ h) (hx : h < x) (hℓ : log h = t ^ 3) (ht : 3 ≤ t)
     (hs : 1 ≤ s) (hhi : t * s ^ 2 ≤ log (log ((x - 1 : ℕ) : ℝ))) :
-    cST * h * (t * s ^ 2 / log (t * s ^ 2)) * t ^ 3 ≤ Pxh x h := by
+    cST * h * (t * s ^ 2 / log (t * s ^ 2)) * t ^ 3 ≤ runLargestPrime x h := by
   have hx1 : 1 ≤ x := by omega
   have he3 : exp 1 < 3 := by have := exp_one_lt_d9; norm_num at this; linarith
   have hts2 : t ≤ t * s ^ 2 := le_mul_of_one_le_right (by linarith) (one_le_pow₀ hs)
@@ -477,7 +483,7 @@ theorem range4_core {cST : ℝ} (hcST : 0 < cST)
     calc (h : ℝ) = exp (log h) := (exp_log (by positivity)).symm
       _ ≤ _ := exp_le_exp.2 (by rw [hℓ]; exact this)
   have hP := hST (x - 1) h hn_big h2 hhexp
-  rw [prod_Icc_eq hx1, ← hL₂] at hP
+  rw [prod_Icc_sub_one_add_eq hx1, ← hL₂] at hP
   have hlogL₂ : 1 < log L₂ := by rw [lt_log_iff_exp_lt (by linarith)]; linarith
   have hlogLs : 0 < log (t * s ^ 2) := log_pos (by linarith)
   have hmono : t * s ^ 2 / log (t * s ^ 2) ≤ L₂ / log L₂ := by
@@ -493,17 +499,17 @@ theorem range4_core {cST : ℝ} (hcST : 0 < cST)
         have h3 : (0 : ℝ) ≤ cST * h := by positivity
         exact mul_le_mul (mul_le_mul_of_nonneg_left hmono h3) h2 (by positivity)
           (mul_nonneg h3 (div_nonneg (by linarith) hlogL₂0.le))
-    _ ≤ Pxh x h := hP
+    _ ≤ runLargestPrime x h := hP
 
 /-- **Range IV**: Shorey–Tijdeman with `A = 3`, `n = x - 1`. -/
 theorem range4 {cST : ℝ} (hcST : 0 < cST)
     (hST : ∀ n h : ℕ, exp (exp (exp 1)) < n → 2 ≤ h → (h : ℝ) ≤ exp (log (log n) ^ (3 : ℝ)) →
       cST * h * (log (log n) / log (log (log n))) * (log h + log (log (log n))) ≤
-        Pfac (∏ i ∈ Icc 1 h, (n + i)))
+        largestPrimeFactor (∏ i ∈ Icc 1 h, (n + i)))
     {h x : ℕ} {t s : ℝ} (h2 : 2 ≤ h) (hx : h < x) (hℓ : log h = t ^ 3) (ht : 3 ≤ t)
     (hs : 1 ≤ s) (hts : log t = s ^ 3 / 3)
     (hhi : t * s ^ 2 ≤ log (log ((x - 1 : ℕ) : ℝ))) :
-    cST * (h * t ^ 4 / (3 * s)) ≤ Pxh x h := by
+    cST * (h * t ^ 4 / (3 * s)) ≤ runLargestPrime x h := by
   have hP := range4_core hcST hST h2 hx hℓ ht hs hhi
   have hts2 : t ≤ t * s ^ 2 := le_mul_of_one_le_right (by linarith) (one_le_pow₀ hs)
   have hlogLs : 0 < log (t * s ^ 2) := log_pos (by linarith)
@@ -520,18 +526,18 @@ theorem range4 {cST : ℝ} (hcST : 0 < cST)
   calc cST * (h * t ^ 4 / (3 * s)) = cST * h * (t / (3 * s)) * t ^ 3 := by
         field_simp
     _ ≤ cST * h * (t * s ^ 2 / log (t * s ^ 2)) * t ^ 3 := by gcongr
-    _ ≤ Pxh x h := hP
+    _ ≤ runLargestPrime x h := hP
 
 /-- **Range IV with the paper's constant**: `log L₂* = (1/3 + o(1)) log ℓ`
 gives `P(x, h) ≥ c_ST (3 - 3ε) g` once `ε s² ≥ 6`, `g = h t⁴ / s`. -/
 theorem range4_sharp {cST : ℝ} (hcST : 0 < cST)
     (hST : ∀ n h : ℕ, exp (exp (exp 1)) < n → 2 ≤ h → (h : ℝ) ≤ exp (log (log n) ^ (3 : ℝ)) →
       cST * h * (log (log n) / log (log (log n))) * (log h + log (log (log n))) ≤
-        Pfac (∏ i ∈ Icc 1 h, (n + i)))
+        largestPrimeFactor (∏ i ∈ Icc 1 h, (n + i)))
     {h x : ℕ} {t s ε : ℝ} (h2 : 2 ≤ h) (hx : h < x) (hℓ : log h = t ^ 3) (ht : 3 ≤ t)
     (hs : 1 ≤ s) (hts : log t = s ^ 3 / 3) (hε : 0 < ε) (hεs : 6 ≤ ε * s ^ 2)
     (hhi : t * s ^ 2 ≤ log (log ((x - 1 : ℕ) : ℝ))) :
-    cST * (3 - 3 * ε) * (h * t ^ 4 / s) ≤ Pxh x h := by
+    cST * (3 - 3 * ε) * (h * t ^ 4 / s) ≤ runLargestPrime x h := by
   have hP := range4_core hcST hST h2 hx hℓ ht hs hhi
   have hts2 : t ≤ t * s ^ 2 := le_mul_of_one_le_right (by linarith) (one_le_pow₀ hs)
   have hlogLs : 0 < log (t * s ^ 2) := log_pos (by linarith)
@@ -556,6 +562,6 @@ theorem range4_sharp {cST : ℝ} (hcST : 0 < cST)
   calc cST * (3 - 3 * ε) * (h * t ^ 4 / s) = cST * h * ((3 - 3 * ε) * (t / s)) * t ^ 3 := by
         field_simp
     _ ≤ cST * h * (t * s ^ 2 / log (t * s ^ 2)) * t ^ 3 := by gcongr
-    _ ≤ Pxh x h := hP
+    _ ≤ runLargestPrime x h := hP
 
 end LargePrimeGaps

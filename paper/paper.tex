@@ -52,9 +52,10 @@ This follows from a bound on prime factors of blocks: for $h$ large and every $x
 prime factor of $x(x+1)\cdots(x+h-1)$ is at least
 $\min\bigl(x,\,c\,h(\log h)^{4/3}(\log_2h)^{-1/3}\bigr)$.
 
-The proof combines published estimates with one new ingredient, Theorem~A. The published
-estimates are primes in short intervals, Sander's exponential-sum bound, and a corollary of
-Shorey and Tijdeman from 1976 based on linear forms in logarithms. Theorem~A bounds the number of
+The proof combines published estimates with one new ingredient, Theorem~A (large prime factors in
+blocks). The published estimates are primes in short intervals, Sander's exponential-sum bound,
+and a corollary of Shorey and Tijdeman from 1976 based on linear forms in logarithms. Theorem~A
+bounds the number of
 primes $p$ whose $\kappa$-th power divides an element of a short block, using up to
 $N\approx\log m/\log l$ nodes at once and with constants uniform in $\kappa$ and $N$. Its proof
 uses a rational interpolation determinant $\det[v_i^\alpha\mid a_iv_i^\gamma]$, in the tradition of
@@ -117,14 +118,14 @@ $P(n)$ be the largest prime factor of $n$ (with $P(1)=1$), and for integers $h\g
   P(x,h)=P\bigl(x(x+1)\cdots(x+h-1)\bigr).
 \]
 
-\begin{theorem}\label{thm:F}
+\begin{theorem}[large prime factors of consecutive integers]\label{thm:F}
 There are absolute constants $c>0$ and $h_0$ with the following property. For all integers $h\ge h_0$ and $x>h$,
 \[
   P(x,h)\ \ge\ \min\Bigl(x,\ c\,\frac{h(\log h)^{4/3}}{(\log_2h)^{1/3}}\Bigr).
 \]
 \end{theorem}
 
-\begin{corollary}\label{cor:F}
+\begin{corollary}[gaps between integers with a large prime factor]\label{cor:F}
 There are absolute constants $C$, $c>0$ and $k_0$ such that for
 $k\ge k_0$:
 \begin{enumerate}
@@ -150,7 +151,7 @@ refereed by a human expert.
 For integers $2\le l<m$ let $B=(m-l,m]\cap\Z$ be the block of the $l$ integers ending at $m$, and
 put $P(B)=P\bigl(\prod_{b\in B}b\bigr)$.
 
-\begin{theoremA}\label{thm:A}
+\begin{theoremA}[large prime factors in blocks]\label{thm:A}
 Let $0<\varepsilon\le\frac1{10}$, let $m\ge16$ and $2\le l<m$ be integers, and put
 \[
   K=\frac{\log m}{\log l},\qquad \beta=\frac{\log_2m}{\log l},\qquad
@@ -173,7 +174,7 @@ we have
 \]
 \end{theoremA}
 
-\begin{corollary}\label{cor:Aasym}
+\begin{corollary}[asymptotic form of Theorem~A]\label{cor:Aasym}
 There is an absolute constant $c_0>0$ with the following property. If $\log l\ge60$,
 $\log l\ge5\log_2m$ and $l\le m^{1/3}$, then
 \[
@@ -442,7 +443,8 @@ parts $e_j-j$. Thus $|\mu(E)|=\sum E-n(n-1)/2$. Put
   \sigma(E)=\frac{\prod_{e<e'\in E}(e'-e)}{\sff(n-1)} .
 \]
 
-\begin{lemma}[{\cite[Thm.~7.15.1, (7.105)]{Stanley}}]\label{lem:schur}
+\begin{lemma}[{generalised Vandermonde determinants; \cite[Thm.~7.15.1, (7.105)]{Stanley}}]%
+\label{lem:schur}
 For reals $0<x_0<\dots<x_{n-1}$,
 \[
   \det\bigl[x_i^{e}\bigr]_{0\le i<n,\ e\in E}=\pm\,\Vd(x)\,s_{\mu(E)}(x),
@@ -501,7 +503,7 @@ determinant. Hence
 and the last determinant is an integer. This is formalised in Lean (Section~\ref{sec:lean}).
 \end{proof}
 
-\begin{theorem}\label{thm:R}
+\begin{theorem}[non-vanishing and size of the interpolation determinant]\label{thm:R}
 Assume
 \begin{equation*}\label{eq:NV}\tag{NV}
   (1+\tau)\,r_1N(N-1)^{r_1-1}\,\dmax\,\vhi^{\,N-1}<m .
@@ -609,7 +611,7 @@ Lemma~\ref{lem:integral} and in $\Vd(v_{I^c})\le\Vd(v)$.
 
 We return to the block $B=(m-l,m]$ of Section~\ref{sec:prelim}.
 
-\begin{theorem}\label{thm:R2}
+\begin{theorem}[counting prime powers in windows]\label{thm:R2}
 Let $Y\ge l$ and $\kappa\ge2$, and let $r_0,r_1\ge1$ be integers with $r_1\le\kappa$. Put
 $N=r_0+r_1$ and assume
 \begin{equation*}\label{eq:NVstar}\tag{NV$^*$}
@@ -1083,7 +1085,7 @@ hypotheses of the theorems that use them, never as axioms.
 \item \texttt{Sander}: Theorem~\ref{thm:Sander} (Sander \cite[Thm.~1]{Sander94});
 \item \texttt{ST76}: Theorem~\ref{thm:ST76} (Shorey--Tijdeman \cite[Corollary, p.~188]{ST76});
 \item for the example $k=113$ of Section~\ref{sec:intro-gap} only: the published table value
-$\fE(126)=12$, a hypothesis of \texttt{fSh\_113\_of\_table} and \texttt{fE\_113\_of\_table}.
+$\fE(126)=12$, a hypothesis of \texttt{shoreyGap\_113\_of\_table} and \texttt{erdosGap\_113\_of\_table}.
 \end{itemize}
 Each of \texttt{BHP}, \texttt{Sander}, \texttt{ST76} is transcribed from the original statement
 and is implied by the published theorem. Theorem~\ref{thm:A} and
@@ -1101,41 +1103,49 @@ Theorem~\ref{thm:F} with $c=\min(1,0.35,\frac32c_{\mathrm{ST}}(3))$ & \texttt{th
 Corollary~\ref{cor:F} & \texttt{corollary\_1\_2}\\
 Theorem~\ref{thm:A} & \texttt{theoremA}\\
 Corollary~\ref{cor:Aasym}, $c_0=1/(60\log4)$ & \texttt{corollary\_1\_3}\\
-Lemma~\ref{lem:kummer}(a) & \texttt{Pk\_iff}, \texttt{prime\_pow\_dvd\_choose\_iff}\\
+Lemma~\ref{lem:kummer}(a) & \texttt{powDvdBlock\_iff}, \texttt{prime\_pow\_dvd\_choose\_iff}\\
 Lemma~\ref{lem:kummer}(b) & inside the proof of \texttt{proposition\_2\_3}\\
 Lemma~\ref{lem:elem}(a), (b), (c) & \texttt{Chebyshev.theta\_le\_log4\_mul\_x} (Mathlib),
-\texttt{primeCounting\_le}; \texttt{choose\_ge}; \texttt{log\_sf\_ge}\\
+\texttt{primeCounting\_\allowbreak le\_\allowbreak four\_\allowbreak mul\_\allowbreak div\_\allowbreak log}; \texttt{div\_pow\_le\_choose}; \texttt{log\_superfactorial\_ge}\\
 Proposition~\ref{prop:mass} & \texttt{proposition\_2\_3}\\
 Lemma~\ref{lem:schur} (two-sided inequality only) & \texttt{lemma\_3\_1}\\
-Lemma~\ref{lem:integral}: $G\mid\Delta$ & \texttt{sf\_mul\_sf\_dvd\_det\_ratMat},
-\texttt{det\_rmat\_eq}\\
+Lemma~\ref{lem:integral}: $G\mid\Delta$ & \texttt{superfactorial\_\allowbreak mul\_\allowbreak dvd\_\allowbreak det\_\allowbreak interpMatSum},
+\texttt{det\_interpMat\_eq}\\
 Lemma~\ref{lem:integral}: $\Delta\ne0\Rightarrow|\Delta|\ge G$ & \texttt{lemma\_3\_2}\\
 Theorem~\ref{thm:R} & \texttt{theorem\_3\_3}\\
 Theorem~\ref{thm:R2} & \texttt{theorem\_4\_1}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}@{}}
+\toprule
+paper & Lean\\
+\midrule
 ranges I--IV of Section~\ref{sec:F} & \texttt{range1}, \dots, \texttt{range4}\\
 table of Section~\ref{sec:F}: constant $1$ on ranges I, II; $(0.357-o(1))\,g$ on III;
 $(3c_{\mathrm{ST}}(3)-o(1))\,g$ on IV & \texttt{range12\_const}; \texttt{range3\_sharp},
 \texttt{range3\_asymp}; \texttt{range4\_sharp}, \texttt{range4\_asymp}\\
-$\fE(k)=\max(\fSh(k),p-k)$, $p$ the least prime $>k$ & \texttt{fE\_eq\_max} (with $n_1-k$),
-\texttt{nSeq\_zero\_eq} ($n_1=p$ if $p<2(k+1)$)\\
-$\fE(113)\ge14$, $\fSh(113)\ge12$ & \texttt{fE\_113\_ge}, \texttt{fSh\_113\_ge}\\
-$\fSh(113)=\fSh(126)$, $\fE(126)=\fSh(126)$ & \texttt{fSh\_113\_eq\_126}, \texttt{fE\_126\_eq\_fSh}\\
-$\fSh(113)=12$, $\fE(113)=14$ from $\fE(126)=12$ & \texttt{fSh\_113\_of\_table},
-\texttt{fE\_113\_of\_table}\\
+$\fE(k)=\max(\fSh(k),p-k)$, $p$ the least prime $>k$ & \texttt{erdosGap\_eq\_max} (with $n_1-k$),
+\texttt{bigFactorSeq\_zero\_eq} ($n_1=p$ if $p<2(k+1)$)\\
+$\fE(113)\ge14$, $\fSh(113)\ge12$ & \texttt{erdosGap\_113\_ge}, \texttt{shoreyGap\_113\_ge}\\
+$\fSh(113)=\fSh(126)$, $\fE(126)=\fSh(126)$ & \texttt{shoreyGap\_113\_eq\_126}, \texttt{erdosGap\_126\_eq\_shoreyGap}\\
+$\fSh(113)=12$, $\fE(113)=14$ from $\fE(126)=12$ & \texttt{shoreyGap\_113\_of\_table},
+\texttt{erdosGap\_113\_of\_table}\\
 table of Section~\ref{sec:numbers} & \texttt{table\_2\_5}, \texttt{table\_3}, \texttt{table\_4},
 \texttt{table\_6}, \texttt{table\_10}, \texttt{table\_20}, \texttt{table\_30}\\
-limit $0.357\ldots$ & \texttt{tableBound\_tendsto}, \texttt{A\_bounds}\\
+limit $0.357\ldots$ & \texttt{tableBound\_tendsto}, \texttt{rangeIIILimit\_bounds}\\
 hypotheses of Theorem~\ref{thm:A} on range III for $\ell\ge23$ &
 \texttt{theoremA\_hyps\_of\_ell\_ge\_23}\\
 Langevin expression in $[0.10\,g,0.149\,g]$ & \texttt{langevin\_range}, \texttt{langevin\_gt\_148}\\
 Remark~\ref{rem:limit}: bounds $h\ell^{3/2}/(2\log_2m)^{1/2}$ and $g/\sqrt2$ &
 \texttt{theoremA\_upper}, \texttt{theoremA\_upper\_switch}\\
-Remark~\ref{rem:limit}: Langevin expression $\le(3/18.01)\,g$ & \texttt{langIV\_le\_switch}\\
+Remark~\ref{rem:limit}: Langevin expression $\le(3/18.01)\,g$ & \texttt{rangeIVBound\_le\_switch}\\
 Remark~\ref{rem:limit}: crossings in $[1.8\,L_2^*,2.1\,L_2^*]$ & \texttt{cross\_1e4}, \dots,
 \texttt{cross\_1e30}\\
 Remark~\ref{rem:limit}: limits, $\alpha^*$, crossing near $\alpha^*L_2^*$ &
-\texttt{dispIII\_tendsto}, \texttt{langIV\_tendsto}, \texttt{alphaStar\_eq},
-\texttt{alphaStar\_bounds}, \texttt{cross\_near\_alphaStar}\\
+\texttt{rangeIIIBound\_tendsto}, \texttt{rangeIVBound\_tendsto}, \texttt{optimalSwitchRatio\_eq},
+\texttt{optimalSwitchRatio\_bounds}, \texttt{crossing\_\allowbreak near\_\allowbreak optimalSwitchRatio}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1153,7 +1163,7 @@ Remark~\ref{rem:limit}); the deduction ``no choice of switching point improves t
 Remark~\ref{rem:limit}, which is argued in the text; the bound
 $c_{\mathrm{ST}}h\ell L_2/\log L_2\le3c_{\mathrm{ST}}\,g$ and the full bound
 $(3+o(1))c_{\mathrm{ST}}\,g$ in Remark~\ref{rem:limit}, which follow by the argument of
-\texttt{langIV\_le\_switch}; the commentary of Remarks~\ref{rem:predecessors}, \ref{rem:Zinfo}
+\texttt{rangeIVBound\_le\_switch}; the commentary of Remarks~\ref{rem:predecessors}, \ref{rem:Zinfo}
 and~\ref{rem:Jlarge}; Theorem~\ref{thm:Langevin}; the bound $p-k\ll k^{0.525}$ (not used); and
 the alternatives that are not used (Jutila in range II, Langevin with Rosser in range IV,
 Remark~\ref{rem:variant}).

@@ -8,7 +8,7 @@ import LargePrimeGaps.Section2.Elementary
 /-!
 # Proposition 2.3: the mass inequality
 
-`mass_ineq`: let `2 ≤ l < m`, `Y ≥ l` real and `J` an integer, and let `N̄_κ ≥ N_κ^{≤ Y}` for
+`mass_inequality`: let `2 ≤ l < m`, `Y ≥ l` real and `J` an integer, and let `N̄_κ ≥ N_κ^{≤ Y}` for
 `J < κ < K = log m / log l`. If
 `J (θ(Y) - θ(l)) + log Y Σ_{J < κ < K} N̄_κ < log C(m, l) - π(l) log m`, then `P(B) > Y`.
 
@@ -22,8 +22,8 @@ namespace LargePrimeGaps
 open Finset Real Chebyshev
 
 /-- A prime above `Y` dividing `C(m, l)` gives `P(B) > Y`. -/
-theorem lt_PB_of_dvd_choose {m l p : ℕ} {Y : ℝ} (hlm : l ≤ m) (hp : p.Prime)
-    (hpd : p ∣ m.choose l) (hY : Y < p) : Y < PB m l := by
+theorem lt_blockLargestPrime_of_dvd_choose {m l p : ℕ} {Y : ℝ} (hlm : l ≤ m) (hp : p.Prime)
+    (hpd : p ∣ m.choose l) (hY : Y < p) : Y < blockLargestPrime m l := by
   have hprod : ∏ b ∈ Ioc (m - l) m, b = l.factorial * m.choose l := by
     rw [← Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_prod_range]
     rw [show Ioc (m - l) m = (range l).image (fun i => m - i) by
@@ -41,21 +41,21 @@ theorem lt_PB_of_dvd_choose {m l p : ℕ} {Y : ℝ} (hlm : l ≤ m) (hp : p.Prim
   have hmem : p ∈ (∏ b ∈ Ioc (m - l) m, b).primeFactors := by
     rw [Nat.mem_primeFactors]
     exact ⟨hp, by rw [hprod]; exact Dvd.dvd.mul_left hpd _, hne⟩
-  have : p ≤ PB m l := le_sup (f := id) hmem
+  have : p ≤ blockLargestPrime m l := le_sup (f := id) hmem
   exact hY.trans_le (by exact_mod_cast this)
 
 /-- **Proposition 2.3** (mass inequality). Here `K = log m / log l` and
 `∑_{J < κ < K}` runs over `κ ∈ (J, ⌈K⌉)`; the paper's `J ≥ 1` is not needed. -/
-theorem mass_ineq {m l J : ℕ} {Y : ℝ} (hl : 2 ≤ l) (hlm : l < m) (hY : (l : ℝ) ≤ Y)
+theorem mass_inequality {m l J : ℕ} {Y : ℝ} (hl : 2 ≤ l) (hlm : l < m) (hY : (l : ℝ) ≤ Y)
     (Nbar : ℕ → ℝ)
-    (hN : ∀ κ : ℕ, J < κ → (κ : ℝ) < log m / log l → (NkY m l κ Y : ℝ) ≤ Nbar κ)
+    (hN : ∀ κ : ℕ, J < κ → (κ : ℝ) < log m / log l → (powDvdBlockCount m l κ Y : ℝ) ≤ Nbar κ)
     (h : J * (θ Y - θ l) + log Y * ∑ κ ∈ Ioo J ⌈log m / log l⌉₊, Nbar κ <
       log (m.choose l) - Nat.primeCounting l * log m) :
-    Y < PB m l := by
+    Y < blockLargestPrime m l := by
   by_contra hcon
   have hle : ∀ p, p.Prime → p ∣ m.choose l → (p : ℝ) ≤ Y := fun p hp hd => by
     by_contra h'
-    exact hcon (lt_PB_of_dvd_choose hlm.le hp hd (not_le.1 h'))
+    exact hcon (lt_blockLargestPrime_of_dvd_choose hlm.le hp hd (not_le.1 h'))
   set C := m.choose l with hCdef
   have hC : 0 < C := Nat.choose_pos hlm.le
   have hm0 : 0 < m := by omega
@@ -96,12 +96,12 @@ theorem mass_ineq {m l J : ℕ} {Y : ℝ} (hl : 2 ≤ l) (hlm : l < m) (hY : (l 
           exact log_nonneg (by exact_mod_cast (show 1 ≤ m by omega))
   -- large primes: `v_p ≤ J + #{κ ∈ (J, K) : p ∈ P_κ}`
   have hvp : ∀ p ∈ pf.filter (fun p => ¬ p ≤ l),
-      C.factorization p ≤ J + (I.filter fun κ => Pk m l κ p).card := by
+      C.factorization p ≤ J + (I.filter fun κ => PowDvdBlock m l κ p).card := by
     intro p hp
     rw [mem_filter] at hp
     have hpp := Nat.prime_of_mem_primeFactors hp.1
     have hlp : l < p := by omega
-    have hsub : Ioc J (C.factorization p) ⊆ I.filter fun κ => Pk m l κ p := by
+    have hsub : Ioc J (C.factorization p) ⊆ I.filter fun κ => PowDvdBlock m l κ p := by
       intro κ hκ
       rw [mem_Ioc] at hκ
       have hdvd : p ^ κ ∣ C := (hpp.pow_dvd_iff_le_factorization hC.ne').2 hκ.2
@@ -128,14 +128,15 @@ theorem mass_ineq {m l J : ℕ} {Y : ℝ} (hl : 2 ≤ l) (hlm : l < m) (hY : (l 
       exact hle p hp.1.1 hp.1.2.1
     have step1 : ∑ p ∈ pf.filter (fun p => ¬ p ≤ l), (C.factorization p : ℝ) * log p ≤
         ∑ p ∈ pf.filter (fun p => ¬ p ≤ l),
-          (J * log p + log Y * ((I.filter fun κ => Pk m l κ p).card : ℝ)) := by
+          (J * log p + log Y * ((I.filter fun κ => PowDvdBlock m l κ p).card : ℝ)) := by
       refine sum_le_sum fun p hp => ?_
       have hpp := Nat.prime_of_mem_primeFactors (mem_filter.1 hp).1
       have hlogp : 0 ≤ log (p : ℝ) := log_nonneg (by exact_mod_cast hpp.one_lt.le)
       have hlogpY : log (p : ℝ) ≤ log Y := log_le_log (by exact_mod_cast hpp.pos) (hpY p hp)
-      have hv : (C.factorization p : ℝ) ≤ J + ((I.filter fun κ => Pk m l κ p).card : ℝ) := by
+      have hv : (C.factorization p : ℝ) ≤ J +
+          ((I.filter fun κ => PowDvdBlock m l κ p).card : ℝ) := by
         exact_mod_cast hvp p hp
-      have hc0 : (0 : ℝ) ≤ ((I.filter fun κ => Pk m l κ p).card : ℝ) := Nat.cast_nonneg _
+      have hc0 : (0 : ℝ) ≤ ((I.filter fun κ => PowDvdBlock m l κ p).card : ℝ) := Nat.cast_nonneg _
       nlinarith
     have step2 : ∑ p ∈ pf.filter (fun p => ¬ p ≤ l), (J : ℝ) * log p ≤ J * (θ Y - θ l) := by
       rw [← mul_sum]
@@ -155,15 +156,16 @@ theorem mass_ineq {m l J : ℕ} {Y : ℝ} (hl : 2 ≤ l) (hlm : l < m) (hY : (l 
         exact ⟨⟨Nat.lt_succ_of_le (Nat.le_floor hpY), hp.1.1⟩, fun h => hp.2 (by omega)⟩
       · exact log_nonneg
           (by exact_mod_cast (Nat.prime_of_mem_primesLE (mem_sdiff.1 hp).1).one_lt.le)
-    have step3 : ∑ p ∈ pf.filter (fun p => ¬ p ≤ l), ((I.filter fun κ => Pk m l κ p).card : ℝ) ≤
+    have step3 : ∑ p ∈ pf.filter (fun p => ¬ p ≤ l),
+        ((I.filter fun κ => PowDvdBlock m l κ p).card : ℝ) ≤
         ∑ κ ∈ I, Nbar κ := by
-      calc ∑ p ∈ pf.filter (fun p => ¬ p ≤ l), ((I.filter fun κ => Pk m l κ p).card : ℝ)
-          = ∑ κ ∈ I, (((pf.filter fun p => ¬ p ≤ l).filter (Pk m l κ)).card : ℝ) := by
+      calc ∑ p ∈ pf.filter (fun p => ¬ p ≤ l), ((I.filter fun κ => PowDvdBlock m l κ p).card : ℝ)
+          = ∑ κ ∈ I, (((pf.filter fun p => ¬ p ≤ l).filter (PowDvdBlock m l κ)).card : ℝ) := by
             simp only [natCast_card_filter]
             exact sum_comm
-        _ ≤ ∑ κ ∈ I, (NkY m l κ Y : ℝ) := by
+        _ ≤ ∑ κ ∈ I, (powDvdBlockCount m l κ Y : ℝ) := by
             refine sum_le_sum fun κ _ => ?_
-            unfold NkY
+            unfold powDvdBlockCount
             refine Nat.cast_le.2 (card_le_card fun p hp => ?_)
             rw [mem_filter] at hp ⊢
             exact ⟨mem_Iic.2 (Nat.le_floor (hpY p hp.1)), hp.2⟩
@@ -175,7 +177,7 @@ theorem mass_ineq {m l J : ℕ} {Y : ℝ} (hl : 2 ≤ l) (hlm : l < m) (hY : (l 
         ≤ _ := step1
       _ = ∑ p ∈ pf.filter (fun p => ¬ p ≤ l), (J : ℝ) * log p +
             log Y * ∑ p ∈ pf.filter (fun p => ¬ p ≤ l),
-              ((I.filter fun κ => Pk m l κ p).card : ℝ) := by rw [sum_add_distrib, mul_sum]
+              ((I.filter fun κ => PowDvdBlock m l κ p).card : ℝ) := by rw [sum_add_distrib, mul_sum]
       _ ≤ J * (θ Y - θ l) + log Y * ∑ κ ∈ I, Nbar κ :=
           add_le_add step2 (mul_le_mul_of_nonneg_left step3 hlogY)
   linarith

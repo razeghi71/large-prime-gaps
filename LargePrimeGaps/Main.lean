@@ -34,28 +34,30 @@ open Finset Real Chebyshev
 sum over `J < κ < K` is written as a sum over `κ ∈ (J, ⌈K⌉)`. -/
 theorem proposition_2_3 {m l J : ℕ} {Y : ℝ} (hl : 2 ≤ l) (hlm : l < m) (hY : (l : ℝ) ≤ Y)
     (Nbar : ℕ → ℝ)
-    (hN : ∀ κ : ℕ, J < κ → (κ : ℝ) < log m / log l → (NkY m l κ Y : ℝ) ≤ Nbar κ)
+    (hN : ∀ κ : ℕ, J < κ → (κ : ℝ) < log m / log l → (powDvdBlockCount m l κ Y : ℝ) ≤ Nbar κ)
     (h : J * (θ Y - θ l) + log Y * ∑ κ ∈ Ioo J ⌈log m / log l⌉₊, Nbar κ <
       log (m.choose l) - Nat.primeCounting l * log m) :
-    Y < PB m l :=
-  mass_ineq hl hlm hY Nbar hN h
+    Y < blockLargestPrime m l :=
+  mass_inequality hl hlm hY Nbar hN h
 
 /-- **Lemma 3.1** (the two-sided inequality). For distinct reals `x_i ∈ [lo, hi]` with `lo > 0`
 and distinct exponents `e_j` with exponent set `E`,
 `σ(E) lo ^ |μ(E)| V(x) ≤ |det [x_i ^ e_j]| ≤ σ(E) hi ^ |μ(E)| V(x)`. -/
 theorem lemma_3_1 (n : ℕ) (x : Fin n → ℝ) (e : Fin n → ℕ) (lo hi : ℝ) (hlo : 0 < lo)
     (hx : Function.Injective x) (he : Function.Injective e) (hb : ∀ i, lo ≤ x i ∧ x i ≤ hi) :
-    sigma (univ.image e) * lo ^ muSize (univ.image e) * vand x ≤ |(gvMat x e).det| ∧
-      |(gvMat x e).det| ≤ sigma (univ.image e) * hi ^ muSize (univ.image e) * vand x :=
-  schur_bound n x e lo hi hlo hx he hb
+    sigma (univ.image e) * lo ^ muSize (univ.image e) *
+        vandermondeProd x ≤ |(genVandermonde x e).det| ∧
+      |(genVandermonde x e).det| ≤ sigma (univ.image e) * hi ^ muSize (univ.image e) *
+          vandermondeProd x :=
+  gen_vandermonde_bounds n x e lo hi hlo hx he hb
 
 /-- **Lemma 3.2** (integrality). For integers `v_i`, `a_i`, if the rational interpolation
 determinant `Δ = det [v_i ^ α (α < r₀) | a_i v_i ^ γ (γ < r₁)]` does not vanish, then
 `G = sf(r₀ - 1) sf(r₁ - 1) ≤ |Δ|`. -/
 theorem lemma_3_2 {r0 r1 : ℕ} (hr0 : 1 ≤ r0) (hr1 : 1 ≤ r1) (v a : Fin (r0 + r1) → ℤ)
-    (h : (rmat r0 r1 v a).det ≠ 0) :
-    ((sf (r0 - 1) * sf (r1 - 1) : ℕ) : ℤ) ≤ |(rmat r0 r1 v a).det| :=
-  G_le_abs_det_rmat hr0 hr1 v a h
+    (h : (interpMat r0 r1 v a).det ≠ 0) :
+    ((superfactorial (r0 - 1) * superfactorial (r1 - 1) : ℕ) : ℤ) ≤ |(interpMat r0 r1 v a).det| :=
+  superfactorial_mul_le_abs_det_interpMat hr0 hr1 v a h
 
 /-- **Theorem 3.3.** Let `κ ≥ r₁ ≥ 1`, `r₀ ≥ 1`, `N = r₀ + r₁`, integer nodes
 `0 < v_lo ≤ v_0 < ⋯ < v_{N-1} ≤ v_hi`, and `a_i v_i ^ κ + d_i = m` with `0 ≤ d_i ≤ δ`. Under (NV),
@@ -68,10 +70,10 @@ theorem theorem_3_3 {r0 r1 κ m δ vlo vhi : ℕ} (hr0 : 1 ≤ r0) (hr1 : 1 ≤ 
     (had : ∀ i, a i * v i ^ κ + d i = m)
     (hNV : (1 + ((vhi : ℝ) / vlo) ^ (r0 * (κ - r1))) * r1 * ((r0 + r1 : ℕ) : ℝ) *
       ((r0 + r1 - 1 : ℕ) : ℝ) ^ (r1 - 1) * δ * (vhi : ℝ) ^ (r0 + r1 - 1) < m) :
-    (rmat r0 r1 (fun i => (v i : ℤ)) (fun i => (a i : ℤ))).det ≠ 0 ∧
-      (sf (r0 + r1 - 1) : ℝ) * (vlo : ℝ) ^ (r1 * (κ + r0)) <
-        2 * vand (fun i => (v i : ℝ)) * (m : ℝ) ^ r1 * piProd κ r0 r1 :=
-  det_bound hr0 hr1 hκ v a d hlo hv hvb hm hd had hNV
+    (interpMat r0 r1 (fun i => (v i : ℤ)) (fun i => (a i : ℤ))).det ≠ 0 ∧
+      (superfactorial (r0 + r1 - 1) : ℝ) * (vlo : ℝ) ^ (r1 * (κ + r0)) <
+        2 * vandermondeProd (fun i => (v i : ℝ)) * (m : ℝ) ^ r1 * piProd κ r0 r1 :=
+  interpolation_det_bound hr0 hr1 hκ v a d hlo hv hvb hm hd had hNV
 
 /-- **Theorem 4.1.** Let `2 ≤ l < m`, `Y ≥ l`, `κ ≥ 2`, `r₀, r₁ ≥ 1` with `r₁ ≤ κ`,
 `N = r₀ + r₁`. Under (NV*), `(1 + e^{r₀}) r₁ N (N - 1) ^ (r₁ - 1) (l - 1) Y ^ (N - 1) < m`,
@@ -80,42 +82,45 @@ theorem theorem_4_1 {m l κ r0 r1 : ℕ} {Y : ℝ} (hl : 2 ≤ l) (hlm : l < m)
     (hY : (l : ℝ) ≤ Y) (hκ2 : 2 ≤ κ) (hr0 : 1 ≤ r0) (hr1 : 1 ≤ r1) (hr1κ : r1 ≤ κ)
     (hNV : (1 + exp r0) * r1 * ((r0 + r1 : ℕ) : ℝ) * ((r0 + r1 - 1 : ℕ) : ℝ) ^ (r1 - 1) *
       ((l : ℝ) - 1) * Y ^ (r0 + r1 - 1) < m) :
-    (NkY m l κ Y : ℝ) ≤ (((r0 + r1 : ℕ) : ℝ) - 1) * (Y - l) / T0 m l κ r0 r1 +
+    (powDvdBlockCount m l κ Y : ℝ) ≤ (((r0 + r1 : ℕ) : ℝ) - 1) * (Y - l) /
+        spacingThreshold m l κ r0 r1 +
       ((r0 + r1 : ℕ) : ℝ) * (1 + (κ + 1) * log (Y / l)) :=
-  count_bound hl hlm hY hκ2 hr0 hr1 hr1κ hNV
+  prime_power_count_bound hl hlm hY hκ2 hr0 hr1 hr1κ hNV
 
 /-- **Theorem A.** Let `0 < ε ≤ 1/10` and let `m ≥ 16`, `2 ≤ l < m` be integers. If
 `l ≥ 4 (log m)² log₂ m / ε` and `N ≥ 2`, then
 `J* ≤ 6 + K (4β + 1/log l + (2Λ / log l) ^ (1/2))` and
 `P(B) > (1 - 3ε - 1/K - 4/log l) l log m / (J* log 4)`. -/
 theorem theoremA {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (hm : 16 ≤ m) (hl2 : 2 ≤ l)
-    (hlm : l < m) (hl : 4 * log m ^ 2 * log (log m) / ε ≤ l) (hN : 2 ≤ Nf m l) :
-    (Jstar m l ε : ℝ) ≤
-        6 + Kf m l * (4 * betaf m l + 1 / log l + √(2 * Lamf m ε / log l)) ∧
-      (1 - 3 * ε - 1 / Kf m l - 4 / log l) * l * log m / (Jstar m l ε * log 4) < PB m l :=
-  PB_bound hε0 hε hm hl2 hlm hl hN
+    (hlm : l < m) (hl : 4 * log m ^ 2 * log (log m) / ε ≤ l) (hN : 2 ≤ nodeCount m l) :
+    (exponentCutoff m l ε : ℝ) ≤
+        6 + logRatio m l * (4 * logLogRatio m l + 1 / log l + √(2 * lambdaParam m ε / log l)) ∧
+      (1 - 3 * ε - 1 / logRatio m l - 4 / log l) * l * log m / (exponentCutoff m l ε * log 4) <
+          blockLargestPrime m l :=
+  blockLargestPrime_lower_bound hε0 hε hm hl2 hlm hl hN
 
 /-- **Corollary 1.3.** There is `c₀ > 0` such that `log l ≥ 60`, `log l ≥ 5 log₂ m` and
 `l ≤ m^{1/3}` imply `P(B) ≥ c₀ min (l log m, l (log l)^{3/2} / (log₂ m)^{1/2})`. -/
 theorem corollary_1_3 : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ m l : ℕ, 60 ≤ log (l : ℝ) →
     5 * log (log (m : ℝ)) ≤ log l → (l : ℝ) ^ 3 ≤ m →
-    c₀ * min (l * log m) (l * log l ^ ((3 : ℝ) / 2) / √(log (log m))) ≤ PB m l :=
-  PB_bound_asymp
+    c₀ * min (l * log m) (l * log l ^ ((3 : ℝ) / 2) / √(log (log m))) ≤ blockLargestPrime m l :=
+  blockLargestPrime_asymp_lower_bound
 
 /-- **Theorem 1.1**, from the published theorems 5.1–5.3. There are `c > 0` and `h₀` such that
 for all integers `h ≥ h₀` and `x > h`, `P(x, h) ≥ min (x, c h (log h)^{4/3} / (log₂ h)^{1/3})`. -/
 theorem theorem_1_1 (hB : BHP) (hS : Sander) (hT : ST76) :
     ∃ c > (0 : ℝ), ∃ h₀ : ℕ, ∀ h : ℕ, h₀ ≤ h → ∀ x : ℕ, h < x →
-      min (x : ℝ) (c * h * log h ^ ((4 : ℝ) / 3) / log (log h) ^ ((1 : ℝ) / 3)) ≤ Pxh x h :=
-  Pxh_bound hB hS hT
+      min (x : ℝ) (c * h * log h ^ ((4 : ℝ) / 3) / log (log h) ^ ((1 : ℝ) / 3)) ≤
+          runLargestPrime x h :=
+  runLargestPrime_lower_bound hB hS hT
 
 /-- **Theorem 1.1 with the constant of §5.2**, `c = min (1, 0.35, (3/2) c_ST(3))`, where
 `c_ST(3)` is a constant for which Theorem 5.3 holds with `A = 3`. -/
 theorem theorem_1_1_paper_constant (hB : BHP) (hS : Sander) (hT : ST76) :
     ∃ cST > (0 : ℝ), ST76A 3 cST ∧ ∃ h₀ : ℕ, ∀ h : ℕ, h₀ ≤ h → ∀ x : ℕ, h < x →
       min (x : ℝ) (min 1 (min (35 / 100) (3 / 2 * cST)) * h * log h ^ ((4 : ℝ) / 3) /
-        log (log h) ^ ((1 : ℝ) / 3)) ≤ Pxh x h :=
-  Pxh_bound_paper_constant hB hS hT
+        log (log h) ^ ((1 : ℝ) / 3)) ≤ runLargestPrime x h :=
+  runLargestPrime_lower_bound_paper_constant hB hS hT
 
 /-- **Corollary 1.2**, from the published theorems 5.1–5.3. There are `C, c > 0` and `k₀` such
 that for `k ≥ k₀`: (a) every `⌈C k (log₂ k)^{1/3} (log k)^{-4/3}⌉` consecutive integers `> k`
@@ -127,12 +132,13 @@ theorem corollary_1_2 (hB : BHP) (hS : Sander) (hT : ST76) :
       (∀ x : ℕ, k < x →
         ∃ i < ⌈C * k * log (log k) ^ ((1 : ℝ) / 3) / log k ^ ((4 : ℝ) / 3)⌉₊,
           ∃ p : ℕ, p.Prime ∧ k < p ∧ p ∣ x + i) ∧
-      (fSh k ≠ ⊤ ∧ ((fSh k).toNat : ℝ) ≤
+      (shoreyGap k ≠ ⊤ ∧ ((shoreyGap k).toNat : ℝ) ≤
         2 * C * (k * log (log k) ^ ((1 : ℝ) / 3) / log k ^ ((4 : ℝ) / 3))) ∧
-      (fE k ≠ ⊤ ∧ ((fE k).toNat : ℝ) ≤
+      (erdosGap k ≠ ⊤ ∧ ((erdosGap k).toNat : ℝ) ≤
         2 * C * (k * log (log k) ^ ((1 : ℝ) / 3) / log k ^ ((4 : ℝ) / 3))) ∧
       ∀ n : ℕ, 2 * k ≤ n → min ((n - k + 1 : ℕ) : ℝ)
-        (c * k * log k ^ ((4 : ℝ) / 3) / log (log k) ^ ((1 : ℝ) / 3)) ≤ Pfac (n.choose k) :=
-  gap_bounds hB hS hT
+        (c * k * log k ^ ((4 : ℝ) / 3) / log (log k) ^ ((1 : ℝ) / 3)) ≤
+            largestPrimeFactor (n.choose k) :=
+  gap_function_upper_bound hB hS hT
 
 end LargePrimeGaps

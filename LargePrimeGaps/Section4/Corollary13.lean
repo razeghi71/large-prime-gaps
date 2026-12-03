@@ -8,12 +8,12 @@ import LargePrimeGaps.Section4.TheoremA
 /-!
 # Corollary 1.3: Theorem A in asymptotic form
 
-`PB_bound_asymp`: if `log l ≥ 60`, `log l ≥ 5 log₂ m` and `l ≤ m^{1/3}`, then
+`blockLargestPrime_asymp_lower_bound`: if `log l ≥ 60`, `log l ≥ 5 log₂ m` and `l ≤ m^{1/3}`, then
 `P(B) ≥ c₀ min (l log m, l (log l)^{3/2} / (log₂ m)^{1/2})` with `c₀ = 1/(60 log 4)`.
 
-Deduced from Theorem A with `ε = 1/10`. `asymp_hyps` checks the hypotheses of Theorem A; the proof
-bounds `Ξ = 4β + 1/log l + (2Λ/log l)^{1/2}` by `9 r`, `r = (log₂ m / log l)^{1/2}`, in place of
-the paper's `(5 + √12) r`.
+Deduced from Theorem A with `ε = 1/10`. `theoremA_hyps_of_asymp_range` checks the hypotheses of
+Theorem A; the proof bounds `Ξ = 4β + 1/log l + (2Λ/log l)^{1/2}` by `9 r`, `r = (log₂ m / log
+l)^{1/2}`, in place of the paper's `(5 + √12) r`.
 -/
 
 namespace LargePrimeGaps
@@ -21,10 +21,11 @@ namespace LargePrimeGaps
 open Real
 
 /-- The hypotheses of Theorem A hold in the range of Corollary 1.3. -/
-theorem asymp_hyps {m l : ℕ} (hℓ : 60 ≤ log (l : ℝ)) (hβ : 5 * log (log (m : ℝ)) ≤ log l)
+theorem theoremA_hyps_of_asymp_range {m l : ℕ} (hℓ : 60 ≤ log (l : ℝ))
+    (hβ : 5 * log (log (m : ℝ)) ≤ log l)
     (hml : (l : ℝ) ^ 3 ≤ m) :
     16 ≤ m ∧ 2 ≤ l ∧ l < m ∧ 4 * log m ^ 2 * log (log m) / (1 / 10) ≤ l ∧
-      2 ≤ Nf m l := by
+      2 ≤ nodeCount m l := by
   obtain ⟨l10a, l10b⟩ := log_ten_bounds
   have l2b := log_two_lt_d9
   set ℓ := log (l : ℝ) with hℓdef
@@ -71,7 +72,7 @@ theorem asymp_hyps {m l : ℕ} (hℓ : 60 ≤ log (l : ℝ)) (hβ : 5 * log (log
       ring
     rw [e, hlexp]
     exact exp_le_exp.2 (by linarith)
-  · unfold Nf betaf
+  · unfold nodeCount logLogRatio
     apply Nat.le_floor
     rw [← hℓdef, ← hLdef]
     have hℓ0 : 0 < ℓ := by linarith
@@ -82,15 +83,15 @@ theorem asymp_hyps {m l : ℕ} (hℓ : 60 ≤ log (l : ℝ)) (hβ : 5 * log (log
 
 /-- **Corollary 1.3**: `P(B) ≥ c₀ min(l log m, l (log l)^{3/2}/(log₂ m)^{1/2})` for
 `log l ≥ 60`, `log l ≥ 5 log₂ m`, `l ≤ m^{1/3}`, with `c₀ = 1/(60 log 4)`. -/
-theorem PB_bound_asymp : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ m l : ℕ, 60 ≤ log (l : ℝ) →
+theorem blockLargestPrime_asymp_lower_bound : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ m l : ℕ, 60 ≤ log (l : ℝ) →
     5 * log (log (m : ℝ)) ≤ log l → (l : ℝ) ^ 3 ≤ m →
-    c₀ * min (l * log m) (l * log l ^ ((3 : ℝ) / 2) / √(log (log m))) ≤ PB m l := by
+    c₀ * min (l * log m) (l * log l ^ ((3 : ℝ) / 2) / √(log (log m))) ≤ blockLargestPrime m l := by
   have hL4 : 0 < log (4 : ℝ) := log_pos (by norm_num)
   refine ⟨1 / (60 * log 4), by positivity, fun m l hℓ hβ hml => ?_⟩
-  obtain ⟨hm16, hl2, hlm, hsize, hN⟩ := asymp_hyps hℓ hβ hml
-  obtain ⟨hJ, hP⟩ := PB_bound (by norm_num) (by norm_num) hm16 hl2 hlm hsize hN
+  obtain ⟨hm16, hl2, hlm, hsize, hN⟩ := theoremA_hyps_of_asymp_range hℓ hβ hml
+  obtain ⟨hJ, hP⟩ := blockLargestPrime_lower_bound (by norm_num) (by norm_num) hm16 hl2 hlm hsize hN
   obtain ⟨-, -, -, -, -, -, -, hNK, -, -, -⟩ :=
-    prelim (by norm_num) (by norm_num) hm16 hl2 hsize hN
+    theoremA_preliminary_bounds (by norm_num) (by norm_num) hm16 hl2 hsize hN
   obtain ⟨l10a, l10b⟩ := log_ten_bounds
   have l2b := log_two_lt_d9
   set ℓ := log (l : ℝ) with hℓdef
@@ -107,7 +108,7 @@ theorem PB_bound_asymp : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ m l : ℕ, 60 ≤ log 
     rw [hudef, le_log_iff_exp_le hL0]
     have := exp_one_lt_d9
     linarith
-  set K := Kf m l with hKdef
+  set K := logRatio m l with hKdef
   have hKL : K = L / ℓ := rfl
   have hK3 : 3 ≤ K := by rw [hKL, le_div_iff₀ hℓ0]; linarith
   -- `r = (log₂ m/log l)^{1/2}` controls every term of `Ξ`
@@ -116,42 +117,42 @@ theorem PB_bound_asymp : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ m l : ℕ, 60 ≤ log 
   have hr0 : 0 ≤ r := sqrt_nonneg _
   have hr1 : r ≤ 1 := by
     rw [hrdef, sqrt_le_one, div_le_one hℓ0]; linarith
-  have hβr : betaf m l ≤ r := by
-    have : betaf m l = r ^ 2 := by rw [hr2]; rfl
+  have hβr : logLogRatio m l ≤ r := by
+    have : logLogRatio m l = r ^ 2 := by rw [hr2]; rfl
     rw [this]; nlinarith
   have h1r : 1 / ℓ ≤ r := by
     have : 1 / ℓ ≤ u / ℓ := div_le_div_of_nonneg_right hu1 hℓ0.le
     nlinarith
-  have hΛ : Lamf m (1 / 10) ≤ 6 * u := by
-    unfold Lamf
+  have hΛ : lambdaParam m (1 / 10) ≤ 6 * u := by
+    unfold lambdaParam
     rw [← hLdef, show 2 * exp 2 * L / (1 / 10) = 20 * exp 2 * L by ring,
       log_mul (by positivity) hL0.ne', log_mul (by norm_num) (exp_pos 2).ne', log_exp,
       show (20 : ℝ) = 2 * 10 by norm_num, log_mul (by norm_num) (by norm_num)]
     linarith
-  have hsq : √(2 * Lamf m (1 / 10) / ℓ) ≤ 3.47 * r := by
+  have hsq : √(2 * lambdaParam m (1 / 10) / ℓ) ≤ 3.47 * r := by
     rw [← sqrt_sq (by positivity : 0 ≤ 3.47 * r)]
     apply sqrt_le_sqrt
     rw [mul_pow, hr2]
-    have : 2 * Lamf m (1 / 10) / ℓ ≤ 12.0409 * u / ℓ :=
+    have : 2 * lambdaParam m (1 / 10) / ℓ ≤ 12.0409 * u / ℓ :=
       div_le_div_of_nonneg_right (by linarith) hℓ0.le
-    calc 2 * Lamf m (1 / 10) / ℓ ≤ 12.0409 * u / ℓ := this
+    calc 2 * lambdaParam m (1 / 10) / ℓ ≤ 12.0409 * u / ℓ := this
       _ = 3.47 ^ 2 * (u / ℓ) := by ring
-  have hJ' : (Jstar m l (1 / 10) : ℝ) ≤ 6 + K * (9 * r) := by
+  have hJ' : (exponentCutoff m l (1 / 10) : ℝ) ≤ 6 + K * (9 * r) := by
     refine hJ.trans ?_
-    have : 4 * betaf m l + 1 / ℓ + √(2 * Lamf m (1 / 10) / ℓ) ≤ 9 * r := by
+    have : 4 * logLogRatio m l + 1 / ℓ + √(2 * lambdaParam m (1 / 10) / ℓ) ≤ 9 * r := by
       linarith
     have hK0 : 0 ≤ K := by linarith
     nlinarith
   -- `J* ≥ 2 > 0`
-  have hJ0 : (0 : ℝ) < Jstar m l (1 / 10) := by
-    unfold Jstar
+  have hJ0 : (0 : ℝ) < exponentCutoff m l (1 / 10) := by
+    unfold exponentCutoff
     have h2K : 0 ≤ log (2 * K) := log_nonneg (by linarith)
     have hK0 : 0 ≤ K := by linarith
-    have hX : 0 < (Kf m l - Nf m l) + 2 +
-        2 * Kf m l * log (2 * Kf m l) / log l +
-        √((2 * Kf m l ^ 2 * Lamf m (1 / 10) + 4) / log l) := by
+    have hX : 0 < (logRatio m l - nodeCount m l) + 2 +
+        2 * logRatio m l * log (2 * logRatio m l) / log l +
+        √((2 * logRatio m l ^ 2 * lambdaParam m (1 / 10) + 4) / log l) := by
       have : 0 ≤ 2 * K * log (2 * K) / ℓ := by positivity
-      have := sqrt_nonneg ((2 * K ^ 2 * Lamf m (1 / 10) + 4) / ℓ)
+      have := sqrt_nonneg ((2 * K ^ 2 * lambdaParam m (1 / 10) + 4) / ℓ)
       linarith
     exact lt_of_lt_of_le hX (Nat.le_ceil _)
   -- the factor `0.7 − 1/K − 4/log l ≥ 0.3`
@@ -185,7 +186,7 @@ theorem PB_bound_asymp : ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ m l : ℕ, 60 ≤ log 
   have hD : 0 < (6 + K * (9 * r)) * log 4 := by positivity
   have hstep : 3 / 10 * a / ((6 + K * (9 * r)) * log 4) ≤
       (1 - 3 * (1 / 10) - 1 / K - 4 / ℓ) * l * L /
-        (Jstar m l (1 / 10) * log 4) := by
+        (exponentCutoff m l (1 / 10) * log 4) := by
     rw [mul_assoc _ (l : ℝ) L]
     exact div_le_div₀ (mul_nonneg (by linarith) ha0) (mul_le_mul_of_nonneg_right hfac ha0)
       (by positivity) (mul_le_mul_of_nonneg_right hJ' hL4.le)

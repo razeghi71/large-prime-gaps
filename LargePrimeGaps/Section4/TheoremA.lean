@@ -9,14 +9,15 @@ import LargePrimeGaps.Section4.Theorem41
 # Theorem A
 
 For `0 < ε ≤ 1/10` and integers `m ≥ 16`, `2 ≤ l < m`, with `K`, `β`, `N`, `Λ`, `J*` as in
-`Defs.lean`: if `l ≥ 4 (log m)² log₂ m / ε` and `N ≥ 2`, then (`PB_bound`)
+`Defs.lean`: if `l ≥ 4 (log m)² log₂ m / ε` and `N ≥ 2`, then (`blockLargestPrime_lower_bound`)
 
 * `J* ≤ 6 + K (4β + 1/log l + (2Λ / log l) ^ (1/2))`, and
 * `P(B) > (1 - 3ε - 1/K - 4/log l) l log m / (J* log 4)`.
 
-The proof follows the paper: `prelim` (the preliminaries), `nv_star` (condition (NV*)),
-`logZ_ge` (the size of `Z_κ`), `spacing_eps` (the spacing), Theorem 4.1 for the count, and
-Proposition 2.3 for the conclusion; `Jstar_le` is the bound for `J*`.
+The proof follows the paper: `theoremA_preliminary_bounds` (the preliminaries), `theoremA_nv_star`
+(condition (NV*)), `log_vandermondeLowerFactor_ge` (the size of `Z_κ`), `spacing_term_le` (the
+spacing), Theorem 4.1 for the count, and Proposition 2.3 for the conclusion; `exponentCutoff_le` is
+the bound for `J*`.
 
 One deviation: in the case `λ < 1` the paper invokes the Sylvester–Schur theorem. Here the claimed
 bound is nontrivial only when `1 - 1/K - 4/log l > 0`, and then Proposition 2.3 with `Y = l`
@@ -42,12 +43,12 @@ theorem sqrt_add_le' {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : √(a + b) ≤ 
 
 /-- The superfactorial part of the spacing step, in the form
 `n ≤ e² sf(n) ^ (2 / (n (n + 1)))`. -/
-theorem le_exp_two_mul_sf_rpow {n : ℕ} (hn : 1 ≤ n) :
-    (n : ℝ) ≤ exp 2 * (sf n : ℝ) ^ ((2 : ℝ) / (n * (n + 1))) := by
+theorem le_exp_two_mul_superfactorial_rpow {n : ℕ} (hn : 1 ≤ n) :
+    (n : ℝ) ≤ exp 2 * (superfactorial n : ℝ) ^ ((2 : ℝ) / (n * (n + 1))) := by
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hsf : (0 : ℝ) < sf n := by exact_mod_cast sf_pos n
+  have hsf : (0 : ℝ) < superfactorial n := by exact_mod_cast superfactorial_pos n
   have ha : (0 : ℝ) < 2 / (n * (n + 1)) := by positivity
-  have hlog := log_sf_ge hn
+  have hlog := log_superfactorial_ge hn
   have hlogn := log_le_div_exp (show (0 : ℝ) < n by linarith)
   have he := exp_one_gt_d9
   rw [← log_le_log_iff (by positivity) (by positivity), log_mul (exp_pos 2).ne'
@@ -73,11 +74,13 @@ theorem le_exp_two_mul_sf_rpow {n : ℕ} (hn : 1 ≤ n) :
   exact hkey.trans (by gcongr)
 
 /-- The preliminaries of the proof of Theorem A. -/
-theorem prelim {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (hm : 16 ≤ m) (hl2 : 2 ≤ l)
-    (hl : 4 * log m ^ 2 * log (log m) / ε ≤ l) (hN : 2 ≤ Nf m l) :
-    1 < log (log m) ∧ 2 * log (log m) + log 40 ≤ log l ∧ 0 < betaf m l ∧ betaf m l ≤ 1 / 2 ∧
-      2 < log l ∧ log m ≤ l ∧ 2 < Kf m l ∧ (Nf m l : ℝ) ≤ Kf m l ∧ 2 * Kf m l ≤ log m ∧
-      (Nf m l : ℝ) * (1 + (1 + 2 * betaf m l) * log l) ≤ log m ∧
+theorem theoremA_preliminary_bounds {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ}
+    (hm : 16 ≤ m) (hl2 : 2 ≤ l) (hl : 4 * log m ^ 2 * log (log m) / ε ≤ l)
+    (hN : 2 ≤ nodeCount m l) :
+    1 < log (log m) ∧ 2 * log (log m) + log 40 ≤ log l ∧ 0 < logLogRatio m l ∧
+      logLogRatio m l ≤ 1 / 2 ∧ 2 < log l ∧ log m ≤ l ∧ 2 < logRatio m l ∧
+      (nodeCount m l : ℝ) ≤ logRatio m l ∧ 2 * logRatio m l ≤ log m ∧
+      (nodeCount m l : ℝ) * (1 + (1 + 2 * logLogRatio m l) * log l) ≤ log m ∧
       4 * log m ^ 2 * log (log m) ≤ ε * l := by
   set L := log (m : ℝ) with hLdef
   set ℓ := log (l : ℝ) with hℓdef
@@ -108,44 +111,46 @@ theorem prelim {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (hm 
     push_cast at h1
     linarith
   have hℓ2 : 2 < ℓ := by linarith
-  have hβ0 : 0 < betaf m l := div_pos (by linarith) (by linarith)
-  have hβ : betaf m l ≤ 1 / 2 := by
-    rw [betaf, div_le_iff₀ (by linarith)]; linarith
+  have hβ0 : 0 < logLogRatio m l := div_pos (by linarith) (by linarith)
+  have hβ : logLogRatio m l ≤ 1 / 2 := by
+    rw [logLogRatio, div_le_iff₀ (by linarith)]; linarith
   have hLl : L ≤ l := by
     have : L ≤ 40 * L ^ 2 * log L := by nlinarith
     linarith
-  have hD : 0 < 1 + (1 + 2 * betaf m l) * ℓ := by positivity
-  have hND : (Nf m l : ℝ) * (1 + (1 + 2 * betaf m l) * ℓ) ≤ L := by
+  have hD : 0 < 1 + (1 + 2 * logLogRatio m l) * ℓ := by positivity
+  have hND : (nodeCount m l : ℝ) * (1 + (1 + 2 * logLogRatio m l) * ℓ) ≤ L := by
     rw [← le_div_iff₀ hD]
     exact Nat.floor_le (div_nonneg (by linarith) hD.le)
-  have hNR : (2 : ℝ) ≤ Nf m l := by exact_mod_cast hN
-  have hK : 2 < Kf m l := by
-    rw [Kf, lt_div_iff₀ (by linarith)]
+  have hNR : (2 : ℝ) ≤ nodeCount m l := by exact_mod_cast hN
+  have hK : 2 < logRatio m l := by
+    rw [logRatio, lt_div_iff₀ (by linarith)]
     nlinarith
-  have hNK : (Nf m l : ℝ) ≤ Kf m l := by
-    rw [Kf, le_div_iff₀ (by linarith)]
+  have hNK : (nodeCount m l : ℝ) ≤ logRatio m l := by
+    rw [logRatio, le_div_iff₀ (by linarith)]
     nlinarith
-  have h2K : 2 * Kf m l ≤ L := by
-    rw [Kf, ← mul_div_assoc, div_le_iff₀ (by linarith)]
+  have h2K : 2 * logRatio m l ≤ L := by
+    rw [logRatio, ← mul_div_assoc, div_le_iff₀ (by linarith)]
     nlinarith
   exact ⟨hL2, hℓ, hβ0, hβ, hℓ2, hLl, hK, hNK, h2K, hND, hεl⟩
 
 /-- **The bound for `J*`**. -/
-theorem Jstar_le {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (hm : 16 ≤ m) (hl2 : 2 ≤ l)
-    (hl : 4 * log m ^ 2 * log (log m) / ε ≤ l) (hN : 2 ≤ Nf m l) :
-    (Jstar m l ε : ℝ) ≤
-      6 + Kf m l * (4 * betaf m l + 1 / log l + √(2 * Lamf m ε / log l)) := by
-  obtain ⟨hL2, -, hβ0, -, hℓ2, -, hK, hNK, h2K, -, -⟩ := prelim hε0 hε hm hl2 hl hN
+theorem exponentCutoff_le {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ}
+    (hm : 16 ≤ m) (hl2 : 2 ≤ l)
+    (hl : 4 * log m ^ 2 * log (log m) / ε ≤ l) (hN : 2 ≤ nodeCount m l) :
+    (exponentCutoff m l ε : ℝ) ≤
+      6 + logRatio m l * (4 * logLogRatio m l + 1 / log l + √(2 * lambdaParam m ε / log l)) := by
+  obtain ⟨hL2, -, hβ0, -, hℓ2, -, hK, hNK, h2K, -, -⟩ :=
+      theoremA_preliminary_bounds hε0 hε hm hl2 hl hN
   set L := log (m : ℝ)
   set ℓ := log (l : ℝ)
-  set K := Kf m l
-  set β := betaf m l
-  set N := Nf m l
-  set Λ := Lamf m ε
+  set K := logRatio m l
+  set β := logLogRatio m l
+  set N := nodeCount m l
+  set Λ := lambdaParam m ε
   have hℓ0 : 0 < ℓ := by linarith
   have hD : 0 < 1 + (1 + 2 * β) * ℓ := by positivity
   have hΛ : 0 < Λ := by
-    unfold Λ Lamf
+    unfold Λ lambdaParam
     refine log_pos ?_
     rw [lt_div_iff₀ hε0]
     have : 1 < exp 2 := one_lt_exp_iff.2 (by norm_num)
@@ -196,12 +201,12 @@ theorem Jstar_le {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (h
     have : 0 ≤ √((2 * K ^ 2 * Λ + 4) / ℓ) := sqrt_nonneg _
     linarith
   have hceil := Nat.ceil_lt_add_one hX0
-  have hJ : (Jstar m l ε : ℝ) < (K - N) + 2 + 2 * K * log (2 * K) / ℓ +
+  have hJ : (exponentCutoff m l ε : ℝ) < (K - N) + 2 + 2 * K * log (2 * K) / ℓ +
       √((2 * K ^ 2 * Λ + 4) / ℓ) + 1 := hceil
   nlinarith
 
 /-- Condition (NV*) in the proof of Theorem A. -/
-theorem nv_star {m l r0 r1 : ℕ} {Y β : ℝ} (hl : 2 ≤ l) (hm : 1 ≤ m) (hr0 : 1 ≤ r0)
+theorem theoremA_nv_star {m l r0 r1 : ℕ} {Y β : ℝ} (hl : 2 ≤ l) (hm : 1 ≤ m) (hr0 : 1 ≤ r0)
     (hr1 : 1 ≤ r1) (hY : (l : ℝ) ≤ Y) (hlogY : log Y ≤ (1 + β) * log l) (hβ : 0 ≤ β)
     (hNL : log ((r0 + r1 : ℕ) : ℝ) ≤ β * log l)
     (hND : ((r0 + r1 : ℕ) : ℝ) * (1 + (1 + 2 * β) * log l) ≤ log m) :
@@ -274,12 +279,13 @@ theorem piProd_le {κ r0 r1 : ℕ} {K : ℝ} (hr1κ : r1 ≤ κ) (h : (κ : ℝ)
   linarith
 
 /-- **Size of `Z_κ`**: `log Z_κ ≥ K² Λ / 2`. -/
-theorem logZ_ge {m l κ r0 r1 : ℕ} {K s ξ Λ : ℝ} (hl : 2 ≤ l) (hm : 1 ≤ m) (hr1κ : r1 ≤ κ)
+theorem log_vandermondeLowerFactor_ge {m l κ r0 r1 : ℕ} {K s ξ Λ : ℝ} (hl : 2 ≤ l) (hm : 1 ≤ m)
+    (hr1κ : r1 ≤ κ)
     (hK2 : 2 < K) (hL : log m = K * log l) (hKN : K = r0 + r1 + s)
     (hξ : ξ = κ - s) (hr1ξ : (r1 : ℝ) ≤ ξ / 2) (hr1ξ' : ξ / 2 - 1 < r1) (hr0K : (r0 : ℝ) ≤ K)
     (hκK : (κ : ℝ) < K)
     (hξbig : 2 + 2 * K * log (2 * K) / log l + √((2 * K ^ 2 * Λ + 4) / log l) < ξ) :
-    K ^ 2 * Λ / 2 ≤ log (Zk m l κ r0 r1) := by
+    K ^ 2 * Λ / 2 ≤ log (vandermondeLowerFactor m l κ r0 r1) := by
   have hlR : (2 : ℝ) ≤ l := by exact_mod_cast hl
   have hℓ : 0 < log (l : ℝ) := log_pos (by linarith)
   have hmR : (0 : ℝ) < m := by exact_mod_cast (show 0 < m by omega)
@@ -291,9 +297,9 @@ theorem logZ_ge {m l κ r0 r1 : ℕ} {K s ξ Λ : ℝ} (hl : 2 ≤ l) (hm : 1 �
     rw [log_pow] at this
     push_cast at this
     exact this
-  have hlogZ : log (Zk m l κ r0 r1) = ((r1 * (κ + r0) : ℕ) : ℝ) * log l -
+  have hlogZ : log (vandermondeLowerFactor m l κ r0 r1) = ((r1 * (κ + r0) : ℕ) : ℝ) * log l -
       (log 2 + r1 * log m + log (piProd κ r0 r1 : ℝ)) := by
-    unfold Zk
+    unfold vandermondeLowerFactor
     rw [log_div (by positivity) (by positivity), log_pow, log_mul (by positivity) hPi.ne',
       log_mul (by norm_num) (by positivity), log_pow]
   rw [hlogZ, hL]
@@ -341,27 +347,29 @@ theorem logZ_ge {m l κ r0 r1 : ℕ} {K s ξ Λ : ℝ} (hl : 2 ≤ l) (hm : 1 �
   linarith
 
 /-- **Spacing**: `(N - 1) / T₀ ≤ ε / (2 log m)`. -/
-theorem spacing_eps {m l κ r0 r1 : ℕ} {L ε Λ : ℝ} (hl : 1 ≤ l) (hm : 1 ≤ m) (hr1κ : r1 ≤ κ)
+theorem spacing_term_le {m l κ r0 r1 : ℕ} {L ε Λ : ℝ} (hl : 1 ≤ l) (hm : 1 ≤ m) (hr1κ : r1 ≤ κ)
     (hN : 2 ≤ r0 + r1) (hL : 0 < L) (hε : 0 < ε) (hΛ : Λ = log (2 * exp 2 * L / ε))
-    (hΛ0 : 0 ≤ Λ) (hZ : ((r0 + r1 : ℕ) : ℝ) ^ 2 * Λ / 2 ≤ log (Zk m l κ r0 r1)) :
-    (((r0 + r1 : ℕ) : ℝ) - 1) / T0 m l κ r0 r1 ≤ ε / (2 * L) := by
+    (hΛ0 : 0 ≤ Λ)
+    (hZ : ((r0 + r1 : ℕ) : ℝ) ^ 2 * Λ / 2 ≤ log (vandermondeLowerFactor m l κ r0 r1)) :
+    (((r0 + r1 : ℕ) : ℝ) - 1) / spacingThreshold m l κ r0 r1 ≤ ε / (2 * L) := by
   set N : ℕ := r0 + r1 with hNdef
   set n : ℕ := N - 1 with hndef
   have hn1 : 1 ≤ n := by omega
   have hnR : (n : ℝ) = (N : ℝ) - 1 := by rw [hndef, Nat.cast_sub (by omega)]; simp
   have hNR : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hZpos := Zk_pos (r0 := r0) hl hm hr1κ
-  have hsf : (0 : ℝ) < sf n := by exact_mod_cast sf_pos n
+  have hZpos := vandermondeLowerFactor_pos (r0 := r0) hl hm hr1κ
+  have hsf : (0 : ℝ) < superfactorial n := by exact_mod_cast superfactorial_pos n
   set a : ℝ := (2 : ℝ) / ((N : ℝ) * ((N : ℝ) - 1)) with ha
   have ha0 : 0 < a := by rw [ha]; apply div_pos (by norm_num); nlinarith
-  have hT0 : T0 m l κ r0 r1 = (sf n : ℝ) ^ a * (Zk m l κ r0 r1) ^ a := by
-    rw [T0, mul_rpow hsf.le hZpos.le]
-  have hsfa : (n : ℝ) ≤ exp 2 * (sf n : ℝ) ^ a := by
-    have h := le_exp_two_mul_sf_rpow hn1
+  have hT0 : spacingThreshold m l κ r0 r1 = (superfactorial n : ℝ) ^ a *
+      (vandermondeLowerFactor m l κ r0 r1) ^ a := by
+    rw [spacingThreshold, mul_rpow hsf.le hZpos.le]
+  have hsfa : (n : ℝ) ≤ exp 2 * (superfactorial n : ℝ) ^ a := by
+    have h := le_exp_two_mul_superfactorial_rpow hn1
     have e : (2 : ℝ) / (n * (n + 1)) = a := by
       rw [ha, hnR]; congr 1; ring
     rwa [e] at h
-  have hZa : exp Λ ≤ (Zk m l κ r0 r1) ^ a := by
+  have hZa : exp Λ ≤ (vandermondeLowerFactor m l κ r0 r1) ^ a := by
     rw [rpow_def_of_pos hZpos]
     refine exp_le_exp.2 ?_
     have h1 : Λ ≤ a * ((N : ℝ) ^ 2 * Λ / 2) := by
@@ -370,16 +378,17 @@ theorem spacing_eps {m l κ r0 r1 : ℕ} {L ε Λ : ℝ} (hl : 1 ≤ l) (hm : 1 
       rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
       nlinarith
     calc Λ ≤ a * ((N : ℝ) ^ 2 * Λ / 2) := h1
-      _ ≤ a * log (Zk m l κ r0 r1) := mul_le_mul_of_nonneg_left hZ ha0.le
-      _ = log (Zk m l κ r0 r1) * a := mul_comm _ _
+      _ ≤ a * log (vandermondeLowerFactor m l κ r0 r1) := mul_le_mul_of_nonneg_left hZ ha0.le
+      _ = log (vandermondeLowerFactor m l κ r0 r1) * a := mul_comm _ _
   have hexpΛ : exp Λ = 2 * exp 2 * L / ε := by
     rw [hΛ, exp_log (by positivity)]
-  have hTpos : 0 < T0 m l κ r0 r1 := T0_pos hl hm hr1κ
-  have hkey : (n : ℝ) * exp Λ ≤ exp 2 * T0 m l κ r0 r1 := by
+  have hTpos : 0 < spacingThreshold m l κ r0 r1 := spacingThreshold_pos hl hm hr1κ
+  have hkey : (n : ℝ) * exp Λ ≤ exp 2 * spacingThreshold m l κ r0 r1 := by
     rw [hT0]
-    calc (n : ℝ) * exp Λ ≤ (exp 2 * (sf n : ℝ) ^ a) * (Zk m l κ r0 r1) ^ a :=
+    calc (n : ℝ) * exp Λ ≤ (exp 2 * (superfactorial n : ℝ) ^ a) *
+        (vandermondeLowerFactor m l κ r0 r1) ^ a :=
           mul_le_mul hsfa hZa (exp_pos _).le (by positivity)
-      _ = exp 2 * ((sf n : ℝ) ^ a * (Zk m l κ r0 r1) ^ a) := by ring
+      _ = exp 2 * ((superfactorial n : ℝ) ^ a * (vandermondeLowerFactor m l κ r0 r1) ^ a) := by ring
   rw [hexpΛ] at hkey
   rw [← hnR, div_le_div_iff₀ hTpos (by positivity)]
   have he2 : 0 < exp (2 : ℝ) := exp_pos 2
@@ -400,25 +409,25 @@ theorem card_Ioo_ceil_le {J : ℕ} {K : ℝ} (hK : 0 ≤ K) : ((Ioo J ⌈K⌉₊
 /-- The right side of Proposition 2.3:
 `log C(m, l) - π(l) log m ≥ (1 - 1/K - 4/log l) l log m`. -/
 theorem mass_rhs_ge {m l : ℕ} (hl2 : 2 ≤ l) (hlm : l < m) :
-    (1 - 1 / Kf m l - 4 / log l) * l * log m ≤
+    (1 - 1 / logRatio m l - 4 / log l) * l * log m ≤
       log (m.choose l) - Nat.primeCounting l * log m := by
   have hlR : (2 : ℝ) ≤ l := by exact_mod_cast hl2
   have hmR : (l : ℝ) < m := by exact_mod_cast hlm
   have hℓ : 0 < log (l : ℝ) := log_pos (by linarith)
   have hL : log (l : ℝ) < log m := log_lt_log (by linarith) hmR
-  have hC := choose_ge (m := m) (l := l) (by omega) hlm.le
+  have hC := div_pow_le_choose (m := m) (l := l) (by omega) hlm.le
   have h1 : (l : ℝ) * (log m - log l) ≤ log (m.choose l) := by
     have := log_le_log (pow_pos (div_pos (by linarith) (by linarith)) _) hC
     rwa [log_pow, log_div (by linarith) (by linarith)] at this
   have h2 : (Nat.primeCounting l : ℝ) ≤ 4 * l / log l := by
-    have := primeCounting_le hlR
+    have := primeCounting_le_four_mul_div_log hlR
     rwa [Nat.floor_natCast] at this
   have h3 : (Nat.primeCounting l : ℝ) * log m ≤ 4 * l / log l * log m :=
     mul_le_mul_of_nonneg_right h2 (by linarith)
   have hLm : log (m : ℝ) ≠ 0 := by linarith
-  have e : (1 - 1 / Kf m l - 4 / log l) * l * log m =
+  have e : (1 - 1 / logRatio m l - 4 / log l) * l * log m =
       (l : ℝ) * (log m - log l) - 4 * l / log l * log m := by
-    unfold Kf
+    unfold logRatio
     field_simp
   linarith
 
@@ -426,21 +435,24 @@ set_option maxHeartbeats 400000 in
 -- one long real-arithmetic proof that follows the paper step by step; it needs twice the
 -- default heartbeat budget
 /-- **Theorem A**: the bound for `J*` and the lower bound for `P(B)`. -/
-theorem PB_bound {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (hm : 16 ≤ m)
-    (hl2 : 2 ≤ l) (hlm : l < m) (hl : 4 * log m ^ 2 * log (log m) / ε ≤ l) (hN : 2 ≤ Nf m l) :
-    (Jstar m l ε : ℝ) ≤
-        6 + Kf m l * (4 * betaf m l + 1 / log l + √(2 * Lamf m ε / log l)) ∧
-      (1 - 3 * ε - 1 / Kf m l - 4 / log l) * l * log m / (Jstar m l ε * log 4) < PB m l := by
-  refine ⟨Jstar_le hε0 hε hm hl2 hl hN, ?_⟩
-  obtain ⟨hL2, hℓ40, hβ0, hβ, hℓ2, hLl, hK, hNK, h2K, hND, hεl⟩ := prelim hε0 hε hm hl2 hl hN
+theorem blockLargestPrime_lower_bound {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ}
+    (hm : 16 ≤ m) (hl2 : 2 ≤ l) (hlm : l < m) (hl : 4 * log m ^ 2 * log (log m) / ε ≤ l)
+    (hN : 2 ≤ nodeCount m l) :
+    (exponentCutoff m l ε : ℝ) ≤
+        6 + logRatio m l * (4 * logLogRatio m l + 1 / log l + √(2 * lambdaParam m ε / log l)) ∧
+      (1 - 3 * ε - 1 / logRatio m l - 4 / log l) * l * log m / (exponentCutoff m l ε * log 4) <
+          blockLargestPrime m l := by
+  refine ⟨exponentCutoff_le hε0 hε hm hl2 hl hN, ?_⟩
+  obtain ⟨hL2, hℓ40, hβ0, hβ, hℓ2, hLl, hK, hNK, h2K, hND, hεl⟩ :=
+      theoremA_preliminary_bounds hε0 hε hm hl2 hl hN
   have hRHS := mass_rhs_ge hl2 hlm
   set L := log (m : ℝ) with hLdef
   set ℓ := log (l : ℝ) with hℓdef
-  set K := Kf m l with hKdef
-  set β := betaf m l with hβdef
-  set N := Nf m l with hNdef
-  set Λ := Lamf m ε with hΛdef
-  set J := Jstar m l ε with hJdef
+  set K := logRatio m l with hKdef
+  set β := logLogRatio m l with hβdef
+  set N := nodeCount m l with hNdef
+  set Λ := lambdaParam m ε with hΛdef
+  set J := exponentCutoff m l ε with hJdef
   have hℓ0 : 0 < ℓ := by linarith
   have hL0 : 1 < L := by
     by_contra h
@@ -459,7 +471,7 @@ theorem PB_bound {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (h
   have hlogK0 : 0 ≤ 2 * K * log (2 * K) / ℓ := by positivity
   have hJ2 : (2 : ℝ) ≤ J := by linarith
   have hΛ0 : 0 < Λ := by
-    simp only [hΛdef, Lamf]
+    simp only [hΛdef, lambdaParam]
     refine log_pos ?_
     rw [lt_div_iff₀ hε0]
     have h1 : (1 : ℝ) < exp 2 := one_lt_exp_iff.2 (by norm_num)
@@ -479,7 +491,7 @@ theorem PB_bound {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (h
         (mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg hc hlpos.le)
           (by linarith)) hJ4.le
     have hC1 : m.choose l ≠ 1 := by
-      have h := choose_ge (m := m) (l := l) (by omega) hlm.le
+      have h := div_pow_le_choose (m := m) (l := l) (by omega) hlm.le
       have h1 : (1 : ℝ) < ((m : ℝ) / l) ^ l := one_lt_pow₀ (by
         rw [lt_div_iff₀ hlpos, one_mul]; exact_mod_cast hlm) (by omega)
       intro h'
@@ -487,7 +499,8 @@ theorem PB_bound {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (h
       push_cast at h
       linarith
     obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hC1
-    exact lt_PB_of_dvd_choose hlm.le hp hpd (htarget.trans_lt (by exact_mod_cast hp.pos))
+    exact lt_blockLargestPrime_of_dvd_choose hlm.le hp hpd
+        (htarget.trans_lt (by exact_mod_cast hp.pos))
   rw [not_le] at hc
   set lam := c * L / (J * log 4) with hlamdef
   have htarget : c * l * L / (J * log 4) = lam * l := by rw [hlamdef]; ring
@@ -497,21 +510,21 @@ theorem PB_bound {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (h
     linarith
   by_cases hlam : lam < 1
   · -- `λ < 1`: Proposition 2.3 with `Y = l` and an empty sum
-    have hNk0 : ∀ κ : ℕ, (NkY m l κ (l : ℝ) : ℝ) = 0 := by
+    have hNk0 : ∀ κ : ℕ, (powDvdBlockCount m l κ (l : ℝ) : ℝ) = 0 := by
       intro κ
-      simp only [NkY, Nat.floor_natCast, Nat.cast_eq_zero, card_eq_zero]
+      simp only [powDvdBlockCount, Nat.floor_natCast, Nat.cast_eq_zero, card_eq_zero]
       ext p
       simp only [mem_filter, mem_Iic, notMem_empty, iff_false, not_and]
       intro hp hP
       exact absurd hP.2.1 (by omega)
-    have hlt : (l : ℝ) < PB m l := by
-      refine mass_ineq (J := 1) hl2 hlm le_rfl (fun _ => 0) (fun κ _ _ => by rw [hNk0]) ?_
+    have hlt : (l : ℝ) < blockLargestPrime m l := by
+      refine mass_inequality (J := 1) hl2 hlm le_rfl (fun _ => 0) (fun κ _ _ => by rw [hNk0]) ?_
       simp only [sum_const_zero, mul_zero, add_zero, sub_self]
       have : 0 < (1 - 1 / K - 4 / ℓ) * l * L := mul_pos (mul_pos hc1 hlpos) (by linarith)
       linarith
     calc lam * l < 1 * l := mul_lt_mul_of_pos_right hlam hlpos
       _ = l := one_mul _
-      _ < PB m l := hlt
+      _ < blockLargestPrime m l := hlt
   -- `λ ≥ 1`: the main case
   rw [not_lt] at hlam
   set Y := lam * l with hYdef
@@ -541,7 +554,7 @@ theorem PB_bound {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (h
   have hlogY0 : 0 ≤ log Y := by rw [hlogY]; linarith
   set Nbar : ℝ := ε * Y / (2 * L) + K * (K + 2) * log L with hNbar
   -- the count for each `κ` with `J* < κ < K`
-  have hcount : ∀ κ : ℕ, J < κ → (κ : ℝ) < K → (NkY m l κ Y : ℝ) ≤ Nbar := by
+  have hcount : ∀ κ : ℕ, J < κ → (κ : ℝ) < K → (powDvdBlockCount m l κ Y : ℝ) ≤ Nbar := by
     intro κ hJκ hκK
     have hJκR : (J : ℝ) < κ := by exact_mod_cast hJκ
     set ξ : ℝ := κ - (K - N) with hξdef
@@ -569,28 +582,30 @@ theorem PB_bound {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (h
       have : (r0 : ℝ) ≤ N := by exact_mod_cast (show r0 ≤ N by omega)
       linarith
     have hm1 : 1 ≤ m := by omega
-    have hlogZ := logZ_ge (m := m) (l := l) (κ := κ) (r0 := r0) (r1 := r1) (K := K)
+    have hlogZ :=
+        log_vandermondeLowerFactor_ge (m := m) (l := l) (κ := κ) (r0 := r0) (r1 := r1) (K := K)
       (s := K - N) (ξ := ξ) (Λ := Λ) hl2 hm1 hr1κ hK hKL
       (by have : ((r0 : ℕ) : ℝ) + r1 = N := by exact_mod_cast hr01
           linarith) hξdef hr1ξ hr1ξ' hr0K hκK hξbig
     have hNcast : ((r0 + r1 : ℕ) : ℝ) = N := by rw [hr01]
-    have hZ : ((r0 + r1 : ℕ) : ℝ) ^ 2 * Λ / 2 ≤ log (Zk m l κ r0 r1) := by
+    have hZ : ((r0 + r1 : ℕ) : ℝ) ^ 2 * Λ / 2 ≤ log (vandermondeLowerFactor m l κ r0 r1) := by
       rw [hNcast]
       have : (N : ℝ) ^ 2 ≤ K ^ 2 := pow_le_pow_left₀ (by linarith) hNK 2
       have : (N : ℝ) ^ 2 * Λ ≤ K ^ 2 * Λ := mul_le_mul_of_nonneg_right this hΛ0.le
       linarith
-    have hsp := spacing_eps (by omega) hm1 hr1κ (by omega) (by linarith : (0 : ℝ) < L) hε0
-      (rfl : Λ = Lamf m ε) hΛ0.le hZ
-    have hNV := nv_star (m := m) (l := l) (r0 := r0) (r1 := r1) (Y := Y) (β := β) hl2 hm1 hr0
+    have hsp := spacing_term_le (by omega) hm1 hr1κ (by omega) (by linarith : (0 : ℝ) < L) hε0
+      (rfl : Λ = lambdaParam m ε) hΛ0.le hZ
+    have hNV :=
+        theoremA_nv_star (m := m) (l := l) (r0 := r0) (r1 := r1) (Y := Y) (β := β) hl2 hm1 hr0
       hr1 hY (by rw [hlogY, add_mul, one_mul, hβℓ]; linarith) hβ0.le
       (by rw [hNcast, hβℓ]; exact log_le_log (by linarith) (by linarith))
       (by rw [hNcast]; exact hND)
-    have hcb := count_bound hl2 hlm hY hκ2 hr0 hr1 hr1κ hNV
+    have hcb := prime_power_count_bound hl2 hlm hY hκ2 hr0 hr1 hr1κ hNV
     rw [hNcast] at hcb hsp
-    have hTpos : 0 < T0 m l κ r0 r1 := T0_pos (by omega) hm1 hr1κ
-    have hfirst : ((N : ℝ) - 1) * (Y - l) / T0 m l κ r0 r1 ≤ ε * Y / (2 * L) := by
+    have hTpos : 0 < spacingThreshold m l κ r0 r1 := spacingThreshold_pos (by omega) hm1 hr1κ
+    have hfirst : ((N : ℝ) - 1) * (Y - l) / spacingThreshold m l κ r0 r1 ≤ ε * Y / (2 * L) := by
       rw [mul_comm, mul_div_assoc]
-      calc (Y - l) * (((N : ℝ) - 1) / T0 m l κ r0 r1) ≤ Y * (ε / (2 * L)) := by
+      calc (Y - l) * (((N : ℝ) - 1) / spacingThreshold m l κ r0 r1) ≤ Y * (ε / (2 * L)) := by
             refine mul_le_mul (by linarith) hsp (div_nonneg (by linarith) hTpos.le) hYpos.le
         _ = ε * Y / (2 * L) := by ring
     have hYl : Y / l = lam := by rw [hYdef]; field_simp
@@ -609,7 +624,7 @@ theorem PB_bound {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1 / 10) {m l : ℕ} (h
         _ = K * (K + 2) * log L := by ring
     linarith
   -- Proposition 2.3 with `J = J*`
-  refine mass_ineq (J := J) hl2 hlm hY (fun _ => Nbar) hcount ?_
+  refine mass_inequality (J := J) hl2 hlm hY (fun _ => Nbar) hcount ?_
   have hcard : ((Ioo J ⌈K⌉₊).card : ℝ) ≤ K := card_Ioo_ceil_le (by linarith)
   have hNbar0 : 0 ≤ Nbar :=
     add_nonneg (div_nonneg (mul_nonneg hε0.le hYpos.le) (by linarith))

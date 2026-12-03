@@ -10,7 +10,8 @@ import LargePrimeGaps.Section2.Mass
 
 For a finite set `E ⊆ ℕ` of size `n` the paper puts `σ(E) = ∏_{e < e' ∈ E} (e' - e) / sf(n - 1)`
 (`sigma`) and `|μ(E)| = Σ E - n(n-1)/2` (`muSize`); `V(x) = ∏_{i < j} |x_j - x_i|` is the
-Vandermonde product (`vand`) and `[x_i ^ e_j]` the generalised Vandermonde matrix (`gvMat`).
+Vandermonde product (`vandermondeProd`) and `[x_i ^ e_j]` the generalised Vandermonde matrix
+(`genVandermonde`).
 
 Proved here: the combinatorics of `σ` used in Theorem 3.3 (removing one exponent, splitting a set
 into two blocks, translation, reflection, `Σ E ≥ C(n, 2)`), the monotonicity `V(x ∘ ρ) ≤ V(x)`
@@ -29,16 +30,17 @@ def gap (a b : ℕ) : ℕ := if a < b then b - a else a - b
 def gapProd (E : Finset ℕ) : ℕ := ∏ a ∈ E, ∏ b ∈ E with a < b, (b - a)
 
 /-- `σ(E) = ∏_{e < e' ∈ E} (e' - e) / sf(|E| - 1)`. -/
-noncomputable def sigma (E : Finset ℕ) : ℝ := (gapProd E : ℝ) / (sf (E.card - 1) : ℝ)
+noncomputable def sigma (E : Finset ℕ) : ℝ := (gapProd E : ℝ) / (superfactorial (E.card - 1) : ℝ)
 
 /-- `|μ(E)| = Σ E - |E| (|E| - 1) / 2`. -/
 def muSize (E : Finset ℕ) : ℕ := (∑ e ∈ E, e) - E.card.choose 2
 
-/-- The Vandermonde product `∏_{i < j} |x j - x i|`. -/
-noncomputable def vand {n : ℕ} (x : Fin n → ℝ) : ℝ := ∏ i, ∏ j with i < j, |x j - x i|
+/-- The Vandermonde product `V(x) = ∏_{i < j} |x j - x i|` of the paper. -/
+noncomputable def vandermondeProd {n : ℕ} (x : Fin n → ℝ) : ℝ := ∏ i, ∏ j with i < j, |x j - x i|
 
 /-- The generalised Vandermonde matrix `[x i ^ e j]`. -/
-noncomputable def gvMat {n : ℕ} (x : Fin n → ℝ) (e : Fin n → ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+noncomputable def genVandermonde {n : ℕ} (x : Fin n → ℝ) (e : Fin n → ℕ) :
+    Matrix (Fin n) (Fin n) ℝ :=
   of fun i j => x i ^ e j
 
 /-! ### `gapProd` -/
@@ -84,12 +86,12 @@ theorem gapProd_insert {a : ℕ} {E : Finset ℕ} (ha : a ∉ E) :
   ring
 
 /-- `gapProd {0, …, n - 1} = sf(n - 1)`. -/
-theorem gapProd_range (n : ℕ) : gapProd (range n) = sf (n - 1) := by
+theorem gapProd_range (n : ℕ) : gapProd (range n) = superfactorial (n - 1) := by
   induction n with
-  | zero => simp [gapProd, sf]
+  | zero => simp [gapProd, superfactorial]
   | succ n ih =>
     rw [range_add_one, gapProd_insert notMem_range_self, ih, Nat.add_sub_cancel,
-      sf_eq_sf_pred_mul n]
+      superfactorial_eq_pred_mul n]
     congr 1
     rw [← prod_range_sub]
     refine prod_congr rfl fun b hb => ?_
@@ -167,8 +169,9 @@ theorem sigma_nonneg (E : Finset ℕ) : 0 ≤ sigma E :=
 theorem sigma_insert {a : ℕ} {E : Finset ℕ} (ha : a ∉ E) :
     sigma (insert a E) * (E.card.factorial : ℝ) = sigma E * ∏ b ∈ E, (gap a b : ℝ) := by
   unfold sigma
-  rw [card_insert_of_notMem ha, Nat.add_sub_cancel, gapProd_insert ha, sf_eq_sf_pred_mul E.card]
-  have h1 : (0 : ℝ) < sf (E.card - 1) := by exact_mod_cast sf_pos _
+  rw [card_insert_of_notMem ha, Nat.add_sub_cancel, gapProd_insert ha,
+      superfactorial_eq_pred_mul E.card]
+  have h1 : (0 : ℝ) < superfactorial (E.card - 1) := by exact_mod_cast superfactorial_pos _
   have h2 : (0 : ℝ) < E.card.factorial := by exact_mod_cast Nat.factorial_pos _
   push_cast
   field_simp
@@ -218,13 +221,13 @@ theorem choose_two_le_sub_add (N k : ℕ) (hk : k ≤ N) :
 /-! ### Vandermonde products -/
 
 /-- `V(x)` as a product over ordered pairs `i < j`. -/
-theorem vand_eq_prod_pairs {n : ℕ} (x : Fin n → ℝ) :
-    vand x = ∏ p ∈ (univ : Finset (Fin n × Fin n)) with p.1 < p.2, |x p.2 - x p.1| := by
-  rw [prod_filter, ← univ_product_univ, prod_product, vand]
+theorem vandermondeProd_eq_prod_pairs {n : ℕ} (x : Fin n → ℝ) :
+    vandermondeProd x = ∏ p ∈ (univ : Finset (Fin n × Fin n)) with p.1 < p.2, |x p.2 - x p.1| := by
+  rw [prod_filter, ← univ_product_univ, prod_product, vandermondeProd]
   simp only [prod_filter]
 
 /-- `V(x) ≥ 0`. -/
-theorem vand_nonneg {n : ℕ} (x : Fin n → ℝ) : 0 ≤ vand x :=
+theorem vandermondeProd_nonneg {n : ℕ} (x : Fin n → ℝ) : 0 ≤ vandermondeProd x :=
   prod_nonneg fun _ _ => prod_nonneg fun _ _ => abs_nonneg _
 
 /-- `{j : j > i} = Ioi i` in `Fin n`. -/
@@ -237,9 +240,9 @@ theorem filter_gt_eq_Iio' {n : ℕ} (j : Fin n) : (univ.filter fun i => i < j) =
 
 /-- Omitting nodes does not increase the Vandermonde product of nodes at mutual distance `≥ 1`
 (Step 2 of Theorem 3.3). -/
-theorem vand_comp_le {n k : ℕ} (x : Fin n → ℝ) (hx : ∀ i j, i ≠ j → 1 ≤ |x j - x i|)
-    {ρ : Fin k → Fin n} (hρ : StrictMono ρ) : vand (x ∘ ρ) ≤ vand x := by
-  rw [vand_eq_prod_pairs, vand_eq_prod_pairs]
+theorem vandermondeProd_comp_le {n k : ℕ} (x : Fin n → ℝ) (hx : ∀ i j, i ≠ j → 1 ≤ |x j - x i|)
+    {ρ : Fin k → Fin n} (hρ : StrictMono ρ) : vandermondeProd (x ∘ ρ) ≤ vandermondeProd x := by
+  rw [vandermondeProd_eq_prod_pairs, vandermondeProd_eq_prod_pairs]
   have hinj : Set.InjOn (Prod.map ρ ρ)
       ((univ : Finset (Fin k × Fin k)).filter fun p => p.1 < p.2) := fun p _ q _ h => by
     simp only [Prod.map, Prod.mk.injEq] at h
@@ -264,9 +267,9 @@ theorem sum_fin_sub (n : ℕ) : ∑ i : Fin n, (n - 1 - (i : ℕ)) = n.choose 2 
   rw [Fin.sum_univ_eq_sum_range (fun i => n - 1 - i) n, h, sum_range_id, Nat.choose_two_right]
 
 /-- `V(x) ≤ D ^ C(n, 2)` when all gaps are at most `D`. -/
-theorem vand_le_pow {n : ℕ} (x : Fin n → ℝ) {D : ℝ}
-    (hD : ∀ i j, |x j - x i| ≤ D) : vand x ≤ D ^ n.choose 2 := by
-  calc vand x ≤ ∏ i : Fin n, ∏ j with i < j, D :=
+theorem vandermondeProd_le_pow {n : ℕ} (x : Fin n → ℝ) {D : ℝ}
+    (hD : ∀ i j, |x j - x i| ≤ D) : vandermondeProd x ≤ D ^ n.choose 2 := by
+  calc vandermondeProd x ≤ ∏ i : Fin n, ∏ j with i < j, D :=
         prod_le_prod₀ (fun _ _ => prod_nonneg fun _ _ => abs_nonneg _)
           fun i _ => prod_le_prod₀ (fun _ _ => abs_nonneg _) fun j _ => hD i j
     _ = D ^ n.choose 2 := by
@@ -288,9 +291,9 @@ theorem prod_pairs_mul {n : ℕ} (x : Fin n → ℝ) :
   omega
 
 /-- `V(1/x) · ∏ x_i ^ (n - 1) = V(x)` for positive nodes. -/
-theorem vand_inv {n : ℕ} (x : Fin n → ℝ) (hx : ∀ i, 0 < x i) :
-    vand (fun i => (x i)⁻¹) * ∏ i, x i ^ (n - 1) = vand x := by
-  rw [← prod_pairs_mul, vand, vand, ← prod_mul_distrib]
+theorem vandermondeProd_inv {n : ℕ} (x : Fin n → ℝ) (hx : ∀ i, 0 < x i) :
+    vandermondeProd (fun i => (x i)⁻¹) * ∏ i, x i ^ (n - 1) = vandermondeProd x := by
+  rw [← prod_pairs_mul, vandermondeProd, vandermondeProd, ← prod_mul_distrib]
   refine prod_congr rfl fun i _ => ?_
   rw [← prod_mul_distrib]
   refine prod_congr rfl fun j _ => ?_

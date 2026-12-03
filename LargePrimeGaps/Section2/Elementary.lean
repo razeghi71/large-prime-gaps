@@ -8,11 +8,11 @@ import LargePrimeGaps.Section2.Kummer
 /-!
 # Lemma 2.2: elementary estimates
 
-* (a) `θ(x) ≤ x log 4` is Mathlib's `Chebyshev.theta_le_log4_mul_x`; `primeCounting_le`:
-  `π(x) ≤ 4x / log x` for `x ≥ 2`.
-* (b) `choose_ge`: `C(m, l) ≥ (m / l) ^ l`.
-* (c) `log_sf_ge`: `log sf(n) ≥ n²/2 log n - 3n²/4` for `n ≥ 1`. The Lean proof is an induction
-  on `n` with `log (1 + 1/n) ≤ 1/n`, in place of the paper's comparison with an integral.
+* (a) `θ(x) ≤ x log 4` is Mathlib's `Chebyshev.theta_le_log4_mul_x`;
+  `primeCounting_le_four_mul_div_log`: `π(x) ≤ 4x / log x` for `x ≥ 2`.
+* (b) `div_pow_le_choose`: `C(m, l) ≥ (m / l) ^ l`.
+* (c) `log_superfactorial_ge`: `log sf(n) ≥ n²/2 log n - 3n²/4` for `n ≥ 1`. The Lean proof is an
+  induction on `n` with `log (1 + 1/n) ≤ 1/n`, in place of the paper's comparison with an integral.
 
 Also `log_ten_bounds`, a numerical enclosure of `log 10` used in §4–§5.
 -/
@@ -29,7 +29,7 @@ theorem prod_range_sub (n : ℕ) : ∏ b ∈ range n, (n - b) = n.factorial := b
   omega
 
 /-- **Lemma 2.2(b)**: `C(m, l) ≥ (m / l) ^ l`. -/
-theorem choose_ge {m l : ℕ} (hl : 1 ≤ l) (hlm : l ≤ m) :
+theorem div_pow_le_choose {m l : ℕ} (hl : 1 ≤ l) (hlm : l ≤ m) :
     ((m : ℝ) / l) ^ l ≤ m.choose l := by
   have hlR : (0 : ℝ) < l := by exact_mod_cast hl
   have hf : (0 : ℝ) < l.factorial := by exact_mod_cast Nat.factorial_pos l
@@ -79,15 +79,15 @@ theorem log_factorial_ge (n : ℕ) : (n : ℝ) * log n - n ≤ log n.factorial :
   linarith
 
 /-- **Lemma 2.2(c)**: `log sf(n) ≥ n²/2 log n - 3n²/4` for `n ≥ 1`. -/
-theorem log_sf_ge {n : ℕ} (hn : 1 ≤ n) :
-    (n : ℝ) ^ 2 / 2 * log n - 3 / 4 * (n : ℝ) ^ 2 ≤ log (sf n) := by
+theorem log_superfactorial_ge {n : ℕ} (hn : 1 ≤ n) :
+    (n : ℝ) ^ 2 / 2 * log n - 3 / 4 * (n : ℝ) ^ 2 ≤ log (superfactorial n) := by
   induction n, hn using Nat.le_induction with
-  | base => norm_num [sf]
+  | base => norm_num [superfactorial]
   | succ n hn ih =>
     have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    have hsf : (0 : ℝ) < sf n := by exact_mod_cast sf_pos n
+    have hsf : (0 : ℝ) < superfactorial n := by exact_mod_cast superfactorial_pos n
     have hf : (0 : ℝ) < (n + 1).factorial := by exact_mod_cast Nat.factorial_pos _
-    rw [sf_succ, Nat.cast_mul, log_mul hsf.ne' hf.ne']
+    rw [superfactorial_succ, Nat.cast_mul, log_mul hsf.ne' hf.ne']
     have h1 := log_factorial_ge (n + 1)
     -- `log (1 + 1/n) ≤ 1/n` and `log (n + 1) ≥ log 2 > 1/2`
     have h2 : log ((n : ℝ) + 1) - log n ≤ 1 / n := by
@@ -107,7 +107,7 @@ theorem log_sf_ge {n : ℕ} (hn : 1 ≤ n) :
     nlinarith
 
 /-- **Lemma 2.2(a)**, second part: `π(x) ≤ 4x / log x` for `x ≥ 2`. -/
-theorem primeCounting_le {x : ℝ} (hx : 2 ≤ x) :
+theorem primeCounting_le_four_mul_div_log {x : ℝ} (hx : 2 ≤ x) :
     (Nat.primeCounting ⌊x⌋₊ : ℝ) ≤ 4 * x / log x := by
   have hx0 : 0 < x := by linarith
   have hlogx : 0 < log x := log_pos (by linarith)

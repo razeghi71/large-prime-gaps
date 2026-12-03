@@ -52,7 +52,7 @@ def Sander : Prop :=
   ∀ j : ℕ, 1 ≤ j → ∀ ν : ℝ, 0 < ν → ∃ δS > (0 : ℝ), ∃ kS : ℕ, ∃ c₇ > (0 : ℝ), ∃ C > (0 : ℝ),
     ∀ k u : ℕ, kS < k → (k : ℝ) ^ (1 + ν) ≤ u →
       (u : ℝ) ≤ (k : ℝ) ^ (δS * √(log k / log (log k))) →
-      C * (k : ℝ) ^ (1 / (j : ℝ) + c₇ * (log k / log u) ^ 2) ≤ Pj j u k
+      C * (k : ℝ) ^ (1 / (j : ℝ) + c₇ * (log k / log u) ^ 2) ≤ runLargestPrimeWithPower j u k
 
 /-- **Shorey–Tijdeman** (Compositio Math. 33 (1976) 187–195, Corollary on p. 188), notation
 adapted as in the paper (Theorem 5.3): let `A > 0`. There is
@@ -62,6 +62,6 @@ def ST76 : Prop :=
   ∀ A : ℝ, 0 < A → ∃ cST > (0 : ℝ), ∀ n h : ℕ, exp (exp (exp 1)) < n → 2 ≤ h →
     (h : ℝ) ≤ exp (log (log n) ^ A) →
     cST * h * (log (log n) / log (log (log n))) * (log h + log (log (log n))) ≤
-      Pfac (∏ i ∈ Icc 1 h, (n + i))
+      largestPrimeFactor (∏ i ∈ Icc 1 h, (n + i))
 
 end LargePrimeGaps

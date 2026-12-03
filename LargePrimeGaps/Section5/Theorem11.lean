@@ -8,8 +8,8 @@ import LargePrimeGaps.Section5.Ranges
 /-!
 # Theorem 1.1
 
-`Pxh_bound`: given `BHP`, `Sander` and `ST76`, there are `c > 0` and `h₀` such that for all
-`h ≥ h₀` and `x > h`, `P(x, h) ≥ min (x, c h (log h)^{4/3} / (log₂ h)^{1/3})`.
+`runLargestPrime_lower_bound`: given `BHP`, `Sander` and `ST76`, there are `c > 0` and `h₀` such
+that for all `h ≥ h₀` and `x > h`, `P(x, h) ≥ min (x, c h (log h)^{4/3} / (log₂ h)^{1/3})`.
 
 The proof is the case split of §5.2 (coverage: outside ranges I and II, `log (x - 1) > ℓ^{4/3}`,
 so `x` lies in range III or IV), with `c = min (1/88, c_ST/3)`. The four numerical conditions
@@ -45,9 +45,10 @@ theorem rpow_third_pow {a : ℝ} (ha : 0 ≤ a) (n : ℕ) :
   rw [← Real.rpow_natCast, ← Real.rpow_mul ha]; ring_nf
 
 /-- **Theorem 1.1**, from Theorem A and the published inputs. -/
-theorem Pxh_bound (hB : BHP) (hS : Sander) (hT : ST76) :
+theorem runLargestPrime_lower_bound (hB : BHP) (hS : Sander) (hT : ST76) :
     ∃ c > (0 : ℝ), ∃ h₀ : ℕ, ∀ h : ℕ, h₀ ≤ h → ∀ x : ℕ, h < x →
-      min (x : ℝ) (c * h * log h ^ ((4 : ℝ) / 3) / log (log h) ^ ((1 : ℝ) / 3)) ≤ Pxh x h := by
+      min (x : ℝ) (c * h * log h ^ ((4 : ℝ) / 3) / log (log h) ^ ((1 : ℝ) / 3)) ≤
+          runLargestPrime x h := by
   obtain ⟨y₀, hy⟩ := hB
   obtain ⟨δ, hδ, kS, c₇, hc₇, C, hC, hSan⟩ := hS 1 le_rfl (1 / 2) (by norm_num)
   obtain ⟨cST, hcST, hST⟩ := hT 3 (by norm_num)
@@ -101,7 +102,7 @@ theorem Pxh_bound (hB : BHP) (hS : Sander) (hT : ST76) :
           exact (mul_le_of_le_one_left hg (by linarith)).trans
             (div_le_div_of_nonneg_left (by positivity) (by norm_num) hs1)
       _ = h * t ^ 4 := div_one _
-      _ ≤ Pxh x h := hP
+      _ ≤ runLargestPrime x h := hP
   rw [not_le] at h2
   have hxR : (h : ℝ) < x := by exact_mod_cast hx
   have hHR : (2048 : ℝ) ≤ h := by exact_mod_cast h2048
@@ -116,12 +117,12 @@ theorem Pxh_bound (hB : BHP) (hS : Sander) (hT : ST76) :
     calc c * h * t ^ 4 / s = c * ((h : ℝ) * t ^ 4 / s) := by ring
       _ ≤ 1 / 88 * ((h : ℝ) * t ^ 4 / s) := mul_le_mul_of_nonneg_right hc88 hg
       _ = h * t ^ 4 / (88 * s) := by field_simp
-      _ ≤ Pxh x h := hP
+      _ ≤ runLargestPrime x h := hP
   · rw [not_le] at h3
     have hP := range4 hcST hST (by omega) hx hℓ (by linarith) hs1 hlt h3.le
     calc c * h * t ^ 4 / s = c * ((h : ℝ) * t ^ 4 / s) := by ring
       _ ≤ cST / 3 * ((h : ℝ) * t ^ 4 / s) := mul_le_mul_of_nonneg_right hcST3 hg
       _ = cST * (h * t ^ 4 / (3 * s)) := by field_simp
-      _ ≤ Pxh x h := hP
+      _ ≤ runLargestPrime x h := hP
 
 end LargePrimeGaps

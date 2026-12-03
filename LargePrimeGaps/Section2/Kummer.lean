@@ -9,29 +9,31 @@ import LargePrimeGaps.Defs
 # Lemma 2.1(a): prime powers dividing a block
 
 For integers `l ≤ m`, the block `B = (m - l, m]` and `κ ≥ 1`, the paper puts
-`P_κ = {p > l prime : p ^ κ ∣ b for some b ∈ B}` (`Pk`) and `N_κ^{≤ Y} = #(P_κ ∩ (l, Y])`
-(`NkY`).
+`P_κ = {p > l prime : p ^ κ ∣ b for some b ∈ B}` (`PowDvdBlock`) and `N_κ^{≤ Y} = #(P_κ ∩ (l, Y])`
+(`powDvdBlockCount`).
 
-* `Pk_iff`: `p ∈ P_κ ↔ m mod p ^ κ < l` (Lemma 2.1(a), second equivalence).
+* `powDvdBlock_iff`: `p ∈ P_κ ↔ m mod p ^ κ < l` (Lemma 2.1(a), second equivalence).
 * `prime_pow_dvd_choose_iff`: for a prime `p > l` and `κ ≥ 1`, `p ^ κ ∣ C(m, l)` iff `p ^ κ`
   divides an element of the block (Lemma 2.1(a), first equivalence).
 
 The remaining statements of Lemma 2.1 (`v_p = #{κ : p ∈ P_κ}`, `κ < K`, and part (b)) are proved
-inside `mass_ineq` (`Section2/Mass.lean`), where they are used.
+inside `mass_inequality` (`Section2/Mass.lean`), where they are used.
 -/
 
 namespace LargePrimeGaps
 
 open Finset Real
 
-/-- `p ∈ P_κ`: a prime `p > l` whose `κ`-th power divides an element of `(m - l, m]`. -/
-def Pk (m l κ p : ℕ) : Prop := p.Prime ∧ l < p ∧ ∃ b ∈ Ioc (m - l) m, p ^ κ ∣ b
+/-- `p ∈ P_κ` in the paper: a prime `p > l` whose `κ`-th power divides an element of
+`(m - l, m]`. -/
+def PowDvdBlock (m l κ p : ℕ) : Prop := p.Prime ∧ l < p ∧ ∃ b ∈ Ioc (m - l) m, p ^ κ ∣ b
 
 /-- `P_κ` membership is decidable. -/
-instance (m l κ p : ℕ) : Decidable (Pk m l κ p) := by unfold Pk; infer_instance
+instance (m l κ p : ℕ) : Decidable (PowDvdBlock m l κ p) := by unfold PowDvdBlock; infer_instance
 
-/-- `N_κ^{≤ Y} = #(P_κ ∩ (l, Y])`. -/
-noncomputable def NkY (m l κ : ℕ) (Y : ℝ) : ℕ := ((Iic ⌊Y⌋₊).filter (Pk m l κ)).card
+/-- `N_κ^{≤ Y}` in the paper: the number of `p ∈ P_κ` with `p ≤ Y`, that is `#(P_κ ∩ (l, Y])`. -/
+noncomputable def powDvdBlockCount (m l κ : ℕ) (Y : ℝ) : ℕ :=
+  ((Iic ⌊Y⌋₊).filter (PowDvdBlock m l κ)).card
 
 /-- **Lemma 2.1(a)**: for `l ≤ m`, `p ^ κ` divides an element of `(m - l, m]` iff
 `m mod p ^ κ < l`. -/
@@ -48,8 +50,9 @@ theorem exists_dvd_block_iff {m l q : ℕ} (hlm : l ≤ m) :
     exact ⟨m - m % q, mem_Ioc.2 ⟨by omega, by omega⟩, Nat.dvd_sub_mod m⟩
 
 /-- **Lemma 2.1(a)**, second equivalence: `p ∈ P_κ ↔ p > l` prime and `m mod p ^ κ < l`. -/
-theorem Pk_iff {m l κ p : ℕ} (hlm : l ≤ m) : Pk m l κ p ↔ p.Prime ∧ l < p ∧ m % p ^ κ < l := by
-  rw [Pk, exists_dvd_block_iff hlm]
+theorem powDvdBlock_iff {m l κ p : ℕ} (hlm : l ≤ m) :
+    PowDvdBlock m l κ p ↔ p.Prime ∧ l < p ∧ m % p ^ κ < l := by
+  rw [PowDvdBlock, exists_dvd_block_iff hlm]
 
 /-- If a prime power divides a product and the prime divides at most one factor, the prime power
 divides one factor. -/

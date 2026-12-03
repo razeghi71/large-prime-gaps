@@ -14,9 +14,10 @@ import LargePrimeGaps.Section5.ExplicitValues
 `l ≥ 4 (log m)² log₂ m / ε` and `N ≥ 2`.
 
 With `t = ℓ^{1/3}` (so `t ≥ 2.8438`) and `L = L₂* ≥ log₂ m - log 2`:
-* `N ≥ 2` reduces to `t⁴ - 16 log t ≥ 2 + 2t³` (`ell23_N`, `poly_N`);
+* `N ≥ 2` reduces to `t⁴ - 16 log t ≥ 2 + 2t³` (`nodeCount_hyp_of_ell_ge_23`,
+  `nodeCount_poly_nonneg`);
 * the size condition reduces to `log 40 + (2 + 1/e)(L + log 2) ≤ t³`, with
-  `L³ = t³ (log ℓ)² ≤ 9 t⁵/e²` (`ell23_size`, `poly_L`).
+  `L³ = t³ (log ℓ)² ≤ 9 t⁵/e²` (`size_hyp_of_ell_ge_23`, `pow_nine_le_of_cube_le`).
 -/
 
 namespace LargePrimeGaps
@@ -24,7 +25,7 @@ namespace LargePrimeGaps
 open Real
 
 /-- `t⁴ − 2t³ − 2 − 16 (0.05 + t/2.8438) ≥ 0` for `t ≥ 2.8438`. -/
-theorem poly_N {t : ℝ} (ht : 2.8438 ≤ t) :
+theorem nodeCount_poly_nonneg {t : ℝ} (ht : 2.8438 ≤ t) :
     2 + 2 * t ^ 3 + 16 * (5 / 100 + t / 2.8438) ≤ t ^ 4 := by
   obtain ⟨d, hd, rfl⟩ : ∃ d, 0 ≤ d ∧ t = 2.8438 + d := ⟨t - 2.8438, by linarith, by ring⟩
   have h2 := pow_nonneg hd 2
@@ -35,7 +36,8 @@ theorem poly_N {t : ℝ} (ht : 2.8438 ≤ t) :
   linarith
 
 /-- `(2.3679 L)⁹ ≤ (t³ − 5.331)⁹` from `L³ ≤ 1.2181 t⁵`, for `t ≥ 2.8438`. -/
-theorem poly_L {t L : ℝ} (ht : 2.8438 ≤ t) (hL0 : 0 ≤ L) (hL : L ^ 3 ≤ 1.2181 * t ^ 5) :
+theorem pow_nine_le_of_cube_le {t L : ℝ} (ht : 2.8438 ≤ t) (hL0 : 0 ≤ L)
+    (hL : L ^ 3 ≤ 1.2181 * t ^ 5) :
     2.3679 * L ≤ t ^ 3 - 5.331 := by
   have ht3 : (22.998 : ℝ) ≤ t ^ 3 := by
     have := pow_le_pow_left₀ (by norm_num) ht 3; norm_num at this; linarith
@@ -69,7 +71,7 @@ theorem poly_L {t L : ℝ} (ht : 2.8438 ≤ t) (hL0 : 0 ≤ L) (hL : L ^ 3 ≤ 1
 
 /-- The size hypothesis `l ≥ 4 (log m)² log₂ m / ε`, `ε = 1/10`, in the variables
 `t = ℓ^{1/3}`, `s = (log ℓ)^{1/3}`, `M = log m`. -/
-theorem ell23_size {t s M : ℝ} (ht0 : 2.8438 ≤ t) (hs3 : 3 * log t = s ^ 3) (hs0 : 0 ≤ s)
+theorem size_hyp_of_ell_ge_23 {t s M : ℝ} (ht0 : 2.8438 ≤ t) (hs3 : 3 * log t = s ^ 3) (hs0 : 0 ≤ s)
     (hM1 : 1 ≤ M) (hlogM : log M ≤ t * s ^ 2 + log 2) :
     4 * M ^ 2 * log M / (1 / 10) ≤ exp (t ^ 3) := by
   have he := exp_one_gt_d9
@@ -94,7 +96,7 @@ theorem ell23_size {t s M : ℝ} (ht0 : 2.8438 ≤ t) (hs3 : 3 * log t = s ^ 3) 
       _ ≤ 9 * t ^ 5 / 7.389 := by gcongr
       _ ≤ 1.2181 * t ^ 5 := by
           rw [div_le_iff₀ (by norm_num)]; nlinarith [pow_pos htp 5]
-  have hPL := poly_L ht0 hL0 hL3
+  have hPL := pow_nine_le_of_cube_le ht0 hL0 hL3
   set u := L + log 2 with hu
   have hu0 : 0 < u := by linarith
   have hM0 : 0 < M := by linarith
@@ -122,7 +124,7 @@ theorem ell23_size {t s M : ℝ} (ht0 : 2.8438 ≤ t) (hs3 : 3 * log t = s ^ 3) 
     _ ≤ exp (t ^ 3) := exp_le_exp.2 hexpo
 
 /-- The hypothesis `N ≥ 2`: `M ≥ 2 (1 + ℓ + 2 log M)` for `M ≥ t⁴`, `ℓ = t³`. -/
-theorem ell23_N {t M : ℝ} (ht0 : 2.8438 ≤ t) (hMlo : t ^ 4 ≤ M) :
+theorem nodeCount_hyp_of_ell_ge_23 {t M : ℝ} (ht0 : 2.8438 ≤ t) (hMlo : t ^ 4 ≤ M) :
     2 * (1 + t ^ 3 + 2 * log M) ≤ M := by
   have htp : 0 < t := by linarith
   have ht4b : (65 : ℝ) ≤ t ^ 4 := by nlinarith [pow_le_pow_left₀ (by norm_num) ht0 4]
@@ -144,7 +146,7 @@ theorem ell23_N {t M : ℝ} (ht0 : 2.8438 ≤ t) (hMlo : t ^ 4 ≤ M) :
     have h1 : log (t / 2.8438) ≤ t / 2.8438 - 1 := log_le_sub_one_of_pos (by positivity)
     rw [log_div (by linarith) (by norm_num)] at h1
     linarith
-  have := poly_N ht0
+  have := nodeCount_poly_nonneg ht0
   linarith
 
 /-- **Theorem A's hypotheses on range III for `ℓ ≥ 23`**. -/
@@ -154,7 +156,7 @@ theorem theoremA_hyps_of_ell_ge_23 {h x : ℕ} (hℓ : 23 ≤ log (h : ℝ)) (hx
       log (h : ℝ) ^ ((1 : ℝ) / 3) * log (log (h : ℝ)) ^ ((2 : ℝ) / 3)) :
     16 ≤ x + h - 1 ∧ 2 ≤ h ∧ h < x + h - 1 ∧
       4 * log ((x + h - 1 : ℕ) : ℝ) ^ 2 * log (log ((x + h - 1 : ℕ) : ℝ)) / (1 / 10) ≤
-        (h : ℝ) ∧ 2 ≤ Nf (x + h - 1) h := by
+        (h : ℝ) ∧ 2 ≤ nodeCount (x + h - 1) h := by
   set ℓ := log (h : ℝ) with hℓdef
   have hpos : (0 : ℝ) < h := by
     rcases Nat.eq_zero_or_pos h with h0 | h0
@@ -198,16 +200,16 @@ theorem theoremA_hyps_of_ell_ge_23 {h x : ℕ} (hℓ : 23 ≤ log (h : ℝ)) (hx
       have h2 : log M ≤ log (2 * log ((x - 1 : ℕ) : ℝ)) := log_le_log hM0 h1
       rw [log_mul (by norm_num) (by linarith)] at h2
       linarith
-    have := ell23_size ht0 hlt (rpow_nonneg hlogℓ.le _) (by linarith) hlogM
+    have := size_hyp_of_ell_ge_23 ht0 hlt (rpow_nonneg hlogℓ.le _) (by linarith) hlogM
     rw [hH, ht3]; exact this
-  · unfold Nf betaf
+  · unfold nodeCount logLogRatio
     apply Nat.le_floor
     have hℓ0' : 0 < log (h : ℝ) := by linarith
     have hlogM0 : 0 ≤ log M := log_nonneg (by linarith)
     rw [← hM, show 1 + (1 + 2 * (log M / log (h : ℝ))) * log (h : ℝ) =
       1 + log (h : ℝ) + 2 * log M by field_simp; ring, le_div_iff₀ (by positivity), ← hℓdef,
       ht3]
-    have := ell23_N ht0 hMlo
+    have := nodeCount_hyp_of_ell_ge_23 ht0 hMlo
     push_cast
     linarith
 

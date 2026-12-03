@@ -8,16 +8,16 @@ import LargePrimeGaps.Section5.Theorem11
 /-!
 # Corollary 1.2 (paper, §6)
 
-`gap_bounds`: given `BHP`, `Sander` and `ST76`, there are `C, c > 0` and `k₀` such that for every
-`k ≥ k₀`:
+`gap_function_upper_bound`: given `BHP`, `Sander` and `ST76`, there are `C, c > 0` and `k₀` such
+that for every `k ≥ k₀`:
 
 * (a) every `⌈C k (log₂ k)^{1/3} (log k)^{-4/3}⌉` consecutive integers `> k` include a multiple
   of a prime `> k`; hence `f_Sh(k)` and `f_E(k)` are finite and at most
   `2C k (log₂ k)^{1/3} / (log k)^{4/3}` (the implied constant of `≪` is `2C`);
 * (b) `P(C(n, k)) ≥ min (n - k + 1, c k (log k)^{4/3} (log₂ k)^{-1/3})` for every `n ≥ 2k`.
 
-`cor_arith` is the arithmetic of the proof for `h = ⌈C k (log₂ k)^{1/3} (log k)^{-4/3}⌉`,
-`C = max (1, 2/c)`, including `h ≤ k`, which the paper uses implicitly in (a).
+`ceil_gap_length_bounds` is the arithmetic of the proof for `h = ⌈C k (log₂ k)^{1/3} (log
+k)^{-4/3}⌉`, `C = max (1, 2/c)`, including `h ≤ k`, which the paper uses implicitly in (a).
 -/
 
 namespace LargePrimeGaps
@@ -26,7 +26,7 @@ open Finset Real Filter
 
 /-- The arithmetic of Section 6, for
 `h = ⌈C k (log₂ k)^{1/3} (log k)^{-4/3}⌉`. -/
-theorem cor_arith {c C : ℝ} {h₀ k : ℕ} (hc : 0 < c) (hC1 : 1 ≤ C) (hcC : 2 ≤ c * C)
+theorem ceil_gap_length_bounds {c C : ℝ} {h₀ k : ℕ} (hc : 0 < c) (hC1 : 1 ≤ C) (hcC : 2 ≤ c * C)
     (hLT : max (max (2 * C) (2 * ((h₀ : ℝ) + 3))) (1 / c + 1) ≤ log (k : ℝ))
     (hlogL : log (log (k : ℝ)) ≤ 3 / 16 * log (k : ℝ)) (hk2 : 2 ≤ k) :
     h₀ ≤ ⌈C * k * log (log k) ^ ((1 : ℝ) / 3) / log k ^ ((4 : ℝ) / 3)⌉₊ ∧
@@ -136,18 +136,19 @@ theorem cor_arith {c C : ℝ} {h₀ k : ℕ} (hc : 0 < c) (hC1 : 1 ≤ C) (hcC :
 
 /-- **Corollary 1.2** (paper, §6), from Theorem 1.1. The
 implied constant of `≪` in (a) is `2C`, with the threshold `k₀`. -/
-theorem gap_bounds (hB : BHP) (hS : Sander) (hT : ST76) :
+theorem gap_function_upper_bound (hB : BHP) (hS : Sander) (hT : ST76) :
     ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∃ k₀ : ℕ, ∀ k : ℕ, k₀ ≤ k →
       (∀ x : ℕ, k < x →
         ∃ i < ⌈C * k * log (log k) ^ ((1 : ℝ) / 3) / log k ^ ((4 : ℝ) / 3)⌉₊,
           ∃ p : ℕ, p.Prime ∧ k < p ∧ p ∣ x + i) ∧
-      (fSh k ≠ ⊤ ∧ ((fSh k).toNat : ℝ) ≤
+      (shoreyGap k ≠ ⊤ ∧ ((shoreyGap k).toNat : ℝ) ≤
         2 * C * (k * log (log k) ^ ((1 : ℝ) / 3) / log k ^ ((4 : ℝ) / 3))) ∧
-      (fE k ≠ ⊤ ∧ ((fE k).toNat : ℝ) ≤
+      (erdosGap k ≠ ⊤ ∧ ((erdosGap k).toNat : ℝ) ≤
         2 * C * (k * log (log k) ^ ((1 : ℝ) / 3) / log k ^ ((4 : ℝ) / 3))) ∧
       ∀ n : ℕ, 2 * k ≤ n → min ((n - k + 1 : ℕ) : ℝ)
-        (c * k * log k ^ ((4 : ℝ) / 3) / log (log k) ^ ((1 : ℝ) / 3)) ≤ Pfac (n.choose k) := by
-  obtain ⟨c, hc, h₀, hF⟩ := Pxh_bound hB hS hT
+        (c * k * log k ^ ((4 : ℝ) / 3) / log (log k) ^ ((1 : ℝ) / 3)) ≤
+            largestPrimeFactor (n.choose k) := by
+  obtain ⟨c, hc, h₀, hF⟩ := runLargestPrime_lower_bound hB hS hT
   have hC1 : (1 : ℝ) ≤ max 1 (2 / c) := le_max_left _ _
   have hcC : 2 ≤ c * max 1 (2 / c) := by
     have := le_max_right 1 (2 / c)
@@ -161,37 +162,38 @@ theorem gap_bounds (hB : BHP) (hS : Sander) (hT : ST76) :
   obtain ⟨k₀, hk₀⟩ := eventually_atTop.1 ev
   refine ⟨max 1 (2 / c), by linarith, c, hc, k₀, fun k hk => ?_⟩
   obtain ⟨⟨hLT, hlogL⟩, hk2⟩ := hk₀ k hk
-  obtain ⟨hh₀k, hhk_k, hfin, hbig, hbig'⟩ := cor_arith hc hC1 hcC hLT hlogL hk2
+  obtain ⟨hh₀k, hhk_k, hfin, hbig, hbig'⟩ := ceil_gap_length_bounds hc hC1 hcC hLT hlogL hk2
   set hk := ⌈max 1 (2 / c) * k * log (log k) ^ ((1 : ℝ) / 3) / log k ^ ((4 : ℝ) / 3)⌉₊
     with hhk
   have hpart : ∀ x : ℕ, k < x → ∃ i < hk, ∃ p : ℕ, p.Prime ∧ k < p ∧ p ∣ x + i := by
     intro x hx
     have hFx := hF hk hh₀k x (by omega)
     have hxk : (k : ℝ) < x := by exact_mod_cast hx
-    have : (k : ℝ) < Pxh x hk := lt_of_lt_of_le (lt_min hxk hbig) hFx
-    exact exists_prime_of_lt_Pxh (by exact_mod_cast this)
+    have : (k : ℝ) < runLargestPrime x hk := lt_of_lt_of_le (lt_min hxk hbig) hFx
+    exact exists_prime_of_lt_runLargestPrime (by exact_mod_cast this)
   refine ⟨hpart, ?_, ?_, ?_⟩
-  · have hle := fSh_le hpart
+  · have hle := shoreyGap_le hpart
     refine ⟨ne_top_of_le_ne_top (ENat.natCast_ne_top _) hle, le_trans ?_ hfin⟩
     exact_mod_cast ENat.toNat_le_of_le_natCast hle
-  · have hle := fE_le hpart
+  · have hle := erdosGap_le hpart
     refine ⟨ne_top_of_le_ne_top (ENat.natCast_ne_top _) hle, le_trans ?_ hfin⟩
     exact_mod_cast ENat.toNat_le_of_le_natCast hle
   · intro n hn
     have hxk : k < n - k + 1 := by omega
     have hFk := hF k (hh₀k.trans hhk_k) (n - k + 1) hxk
-    have hq : (k : ℝ) < Pxh (n - k + 1) k :=
+    have hq : (k : ℝ) < runLargestPrime (n - k + 1) k :=
       lt_of_lt_of_le (lt_min (by exact_mod_cast hxk) hbig') hFk
-    have hqN : k < Pfac (∏ i ∈ range k, (n - k + 1 + i)) := by exact_mod_cast hq
+    have hqN : k < largestPrimeFactor (∏ i ∈ range k, (n - k + 1 + i)) := by exact_mod_cast hq
     obtain ⟨hqp, hqd⟩ :=
-      Pfac_prime_dvd (show 0 < Pfac (∏ i ∈ range k, (n - k + 1 + i)) by omega)
-    set q := Pfac (∏ i ∈ range k, (n - k + 1 + i)) with hqdef
+      largestPrimeFactor_prime_dvd
+          (show 0 < largestPrimeFactor (∏ i ∈ range k, (n - k + 1 + i)) by omega)
+    set q := largestPrimeFactor (∏ i ∈ range k, (n - k + 1 + i)) with hqdef
     rw [prod_eq_factorial_mul_choose (show k ≤ n by omega)] at hqd
     have hnd : ¬ q ∣ k.factorial := fun hd => by
       have := (Nat.Prime.dvd_factorial hqp).1 hd; omega
     have hdc := ((Nat.Prime.dvd_mul hqp).1 hqd).resolve_left hnd
-    have := le_Pfac hqp hdc (Nat.choose_pos (by omega)).ne'
-    calc _ ≤ (Pxh (n - k + 1) k : ℝ) := hFk
-      _ ≤ Pfac (n.choose k) := by exact_mod_cast this
+    have := le_largestPrimeFactor hqp hdc (Nat.choose_pos (by omega)).ne'
+    calc _ ≤ (runLargestPrime (n - k + 1) k : ℝ) := hFk
+      _ ≤ largestPrimeFactor (n.choose k) := by exact_mod_cast this
 
 end LargePrimeGaps

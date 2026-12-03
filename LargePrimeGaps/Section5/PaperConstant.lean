@@ -8,19 +8,19 @@ import LargePrimeGaps.Section5.Theorem11
 /-!
 # Theorem 1.1 with the paper's constant `c = min (1, 0.35, (3/2) c_ST(3))`
 
-`Pxh_bound` proves Theorem 1.1 with some `c > 0`; here the four ranges are proved with the
-constants of §5.2. Write `g = h (log h)^{4/3} / (log₂ h)^{1/3}`; `ST76A A c_ST` is the conclusion
-of `ST76` for one `A` and one constant, so that `c_ST(3)` can be named.
+`runLargestPrime_lower_bound` proves Theorem 1.1 with some `c > 0`; here the four ranges are proved
+with the constants of §5.2. Write `g = h (log h)^{4/3} / (log₂ h)^{1/3}`; `ST76A A c_ST` is the
+conclusion of `ST76` for one `A` and one constant, so that `c_ST(3)` can be named.
 
 * `range12_const` (ranges I and II): `P(x, h) ≥ min (x, g)` for large `h`;
 * `range3_asymp` (range III): `P(x, h) ≥ (0.7/(√2 log 4) - η) g` for every `η > 0`;
 * `range4_asymp` (range IV): `P(x, h) ≥ (3 c_ST(3) - η) g` for every `η > 0`;
-* `Pxh_bound_const` (Conclusion of §5.2): `P(x, h) ≥ min (x, c g)` with
+* `runLargestPrime_lower_bound_of_cST` (Conclusion of §5.2): `P(x, h) ≥ min (x, c g)` with
   `c = min (1, 0.35, (3/2) c_ST)`, for every `c_ST > 0` for which `ST76A 3 c_ST` holds;
-  `Pxh_bound_paper_constant` packages it with `ST76`.
+  `runLargestPrime_lower_bound_paper_constant` packages it with `ST76`.
 
-`0.35 < 0.7/(√2 log 4) = 0.35704…` (`const35`) and `(3/2) c_ST < 3 c_ST` leave room for the
-`o(1)` terms.
+`0.35 < 0.7/(√2 log 4) = 0.35704…` (`rangeIII_const_ge_035`) and `(3/2) c_ST < 3 c_ST` leave room
+for the `o(1)` terms.
 -/
 
 namespace LargePrimeGaps
@@ -31,13 +31,13 @@ open Finset Real Filter
 def ST76A (A cST : ℝ) : Prop :=
   ∀ n h : ℕ, exp (exp (exp 1)) < n → 2 ≤ h → (h : ℝ) ≤ exp (log (log n) ^ A) →
     cST * h * (log (log n) / log (log (log n))) * (log h + log (log (log n))) ≤
-      Pfac (∏ i ∈ Icc 1 h, (n + i))
+      largestPrimeFactor (∏ i ∈ Icc 1 h, (n + i))
 
 /-- `ST76` with `A = 3` provides a constant `c_ST(3)`. -/
 theorem ST76.exists_A3 (hT : ST76) : ∃ cST > (0 : ℝ), ST76A 3 cST := hT 3 (by norm_num)
 
 /-- `t = ℓ^{1/3}` and `s = (log ℓ)^{1/3}` for `ℓ = log h`. -/
-theorem ts_facts {h : ℕ} (ht : 10 ≤ log (h : ℝ) ^ ((1 : ℝ) / 3)) :
+theorem cbrt_log_identities {h : ℕ} (ht : 10 ≤ log (h : ℝ) ^ ((1 : ℝ) / 3)) :
     log (h : ℝ) = (log (h : ℝ) ^ ((1 : ℝ) / 3)) ^ 3 ∧
     log (h : ℝ) ^ ((4 : ℝ) / 3) = (log (h : ℝ) ^ ((1 : ℝ) / 3)) ^ 4 ∧
     1 ≤ log (log (h : ℝ)) ^ ((1 : ℝ) / 3) ∧
@@ -59,7 +59,7 @@ theorem ts_facts {h : ℕ} (ht : 10 ≤ log (h : ℝ) ^ ((1 : ℝ) / 3)) :
 
 /-- For every `η > 0` there is `δ ∈ (0, 1/10]` with
 `(0.7 - δ)/((√2 + 4δ) log 4) ≥ 0.7/(√2 log 4) - η` (continuity at `δ = 0`). -/
-theorem delta_choice {η : ℝ} (hη : 0 < η) : ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 10 ∧
+theorem exists_delta_rangeIII_const {η : ℝ} (hη : 0 < η) : ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 10 ∧
     7 / 10 / (√2 * log 4) - η ≤ (7 / 10 - δ) / ((√2 + 4 * δ) * log 4) := by
   have hlog4 : 0 < log (4 : ℝ) := log_pos (by norm_num)
   have hc : ContinuousAt (fun δ : ℝ => (7 / 10 - δ) / ((√2 + 4 * δ) * log 4)) 0 := by
@@ -79,7 +79,8 @@ theorem delta_choice {η : ℝ} (hη : 0 < η) : ∃ δ : ℝ, 0 < δ ∧ δ ≤
   exact lt_of_le_of_lt (min_le_left _ _) (by linarith)
 
 /-- `0.35 ≤ (0.7 - 1/1000)/((√2 + 4/1000) log 4)`. -/
-theorem const35 : (35 / 100 : ℝ) ≤ (7 / 10 - 1 / 1000) / ((√2 + 4 * (1 / 1000)) * log 4) := by
+theorem rangeIII_const_ge_035 :
+    (35 / 100 : ℝ) ≤ (7 / 10 - 1 / 1000) / ((√2 + 4 * (1 / 1000)) * log 4) := by
   have hs : √2 < 14143 / 10000 := by
     rw [Real.sqrt_lt' (by norm_num)]; norm_num
   have hs0 : 0 ≤ √2 := sqrt_nonneg _
@@ -97,7 +98,8 @@ with `x ≤ 2 h^{3/2}` or `log x ≤ (log h)^{4/3} + 1` has `P(x, h) ≥ min(x, 
 theorem range12_const (hB : BHP) (hS : Sander) :
     ∃ h₀ : ℕ, ∀ h : ℕ, h₀ ≤ h → ∀ x : ℕ, h < x →
       ((x : ℝ) ≤ 2 * (h : ℝ) ^ ((3 : ℝ) / 2) ∨ log (x : ℝ) ≤ log h ^ ((4 : ℝ) / 3) + 1) →
-      min (x : ℝ) (h * log h ^ ((4 : ℝ) / 3) / log (log h) ^ ((1 : ℝ) / 3)) ≤ Pxh x h := by
+      min (x : ℝ) (h * log h ^ ((4 : ℝ) / 3) / log (log h) ^ ((1 : ℝ) / 3)) ≤
+          runLargestPrime x h := by
   obtain ⟨y₀, hy⟩ := hB
   obtain ⟨δ, hδ, kS, c₇, hc₇, C, hC, hSan⟩ := hS 1 le_rfl (1 / 2) (by norm_num)
   have ev_t : ∀ᶠ t : ℝ in atTop, 10 ≤ t ∧ 96 * log t ≤ δ ^ 2 * t ∧
@@ -110,7 +112,7 @@ theorem range12_const (hB : BHP) (hS : Sander) :
     (eventually_ge_atTop (max (max 2048 y₀) (kS + 2))))
   refine ⟨h₀, fun h hh x hx hI => ?_⟩
   obtain ⟨⟨ht10, hδt, hexp⟩, hhmax⟩ := hh₀ h hh
-  obtain ⟨hℓ, hℓ43, hs1, -, -⟩ := ts_facts ht10
+  obtain ⟨hℓ, hℓ43, hs1, -, -⟩ := cbrt_log_identities ht10
   set t := log (h : ℝ) ^ ((1 : ℝ) / 3)
   set s := log (log (h : ℝ)) ^ ((1 : ℝ) / 3)
   rw [hℓ43]
@@ -134,7 +136,7 @@ theorem range12_const (hB : BHP) (hS : Sander) :
   calc (h : ℝ) * t ^ 4 / s ≤ (h : ℝ) * t ^ 4 / 1 :=
         div_le_div_of_nonneg_left (by positivity) (by norm_num) hs1
     _ = h * t ^ 4 := div_one _
-    _ ≤ Pxh x h := hP
+    _ ≤ runLargestPrime x h := hP
 
 /-- **Range III with the paper's constant**: on range III
 (`log (x-1) ≥ (log h)^{4/3}`, `log₂ (x-1) ≤ L₂*`), `P(x, h) ≥ (0.7/(√2 log 4) − η) g`. -/
@@ -142,8 +144,8 @@ theorem range3_asymp {η : ℝ} (hη : 0 < η) : ∃ h₀ : ℕ, ∀ h : ℕ, h�
     log h ^ ((4 : ℝ) / 3) ≤ log ((x - 1 : ℕ) : ℝ) →
     log (log ((x - 1 : ℕ) : ℝ)) ≤ log h ^ ((1 : ℝ) / 3) * log (log h) ^ ((2 : ℝ) / 3) →
     (7 / 10 / (√2 * log 4) - η) * (h * log h ^ ((4 : ℝ) / 3) / log (log h) ^ ((1 : ℝ) / 3)) ≤
-      Pxh x h := by
-  obtain ⟨δ, hδ0, hδ1, hδf⟩ := delta_choice hη
+      runLargestPrime x h := by
+  obtain ⟨δ, hδ0, hδ1, hδf⟩ := exists_delta_rangeIII_const hη
   have ev_t : ∀ᶠ t : ℝ in atTop, 1000 / δ ≤ t ∧ 24 * log t ≤ δ * t ∧
       (6 / δ) ^ 3 ≤ 3 * log t := by
     filter_upwards [eventually_ge_atTop (1000 / δ), eventually_log_le (ε := δ / 24) (by positivity),
@@ -156,7 +158,7 @@ theorem range3_asymp {η : ℝ} (hη : 0 < η) : ∃ h₀ : ℕ, ∀ h : ℕ, h�
   have htδ : 100 ≤ δ * log (h : ℝ) ^ ((1 : ℝ) / 3) := by
     rw [div_le_iff₀ hδ0] at ht; linarith
   have ht10 : 10 ≤ log (h : ℝ) ^ ((1 : ℝ) / 3) := by nlinarith
-  obtain ⟨hℓ, hℓ43, hs1, hlt, hs23⟩ := ts_facts ht10
+  obtain ⟨hℓ, hℓ43, hs1, hlt, hs23⟩ := cbrt_log_identities ht10
   set t := log (h : ℝ) ^ ((1 : ℝ) / 3)
   set s := log (log (h : ℝ)) ^ ((1 : ℝ) / 3)
   rw [hℓ43] at hlo ⊢
@@ -177,7 +179,8 @@ theorem range3_asymp {η : ℝ} (hη : 0 < η) : ∃ h₀ : ℕ, ∀ h : ℕ, h�
 theorem range4_asymp {cST : ℝ} (hcST : 0 < cST) (hT : ST76A 3 cST) {η : ℝ} (hη : 0 < η) :
     ∃ h₀ : ℕ, ∀ h : ℕ, h₀ ≤ h → ∀ x : ℕ, h < x →
     log h ^ ((1 : ℝ) / 3) * log (log h) ^ ((2 : ℝ) / 3) ≤ log (log ((x - 1 : ℕ) : ℝ)) →
-    (3 * cST - η) * (h * log h ^ ((4 : ℝ) / 3) / log (log h) ^ ((1 : ℝ) / 3)) ≤ Pxh x h := by
+    (3 * cST - η) * (h * log h ^ ((4 : ℝ) / 3) / log (log h) ^ ((1 : ℝ) / 3)) ≤
+        runLargestPrime x h := by
   set ε := η / (3 * cST) with hε
   have hε0 : 0 < ε := by positivity
   have ev_t : ∀ᶠ t : ℝ in atTop, 10 ≤ t ∧ (6 / ε) ^ 3 ≤ 3 * log t := by
@@ -188,7 +191,7 @@ theorem range4_asymp {cST : ℝ} (hcST : 0 < cST) (hT : ST76A 3 cST) {η : ℝ} 
     (eventually_ge_atTop 2))
   refine ⟨h₀, fun h hh x hx hhi => ?_⟩
   obtain ⟨⟨ht10, hs6⟩, h2⟩ := hh₀ h hh
-  obtain ⟨hℓ, hℓ43, hs1, hlt, hs23⟩ := ts_facts ht10
+  obtain ⟨hℓ, hℓ43, hs1, hlt, hs23⟩ := cbrt_log_identities ht10
   set t := log (h : ℝ) ^ ((1 : ℝ) / 3)
   set s := log (log (h : ℝ)) ^ ((1 : ℝ) / 3)
   rw [hℓ43] at ⊢
@@ -207,10 +210,11 @@ theorem range4_asymp {cST : ℝ} (hcST : 0 < cST) (hT : ST76A 3 cST) {η : ℝ} 
 
 /-- **Theorem 1.1 with the paper's constant**: `c = min(1, 0.35, (3/2) c_ST)`, for
 every `c_ST > 0` for which the Shorey–Tijdeman bound holds with `A = 3`. -/
-theorem Pxh_bound_const (hB : BHP) (hS : Sander) {cST : ℝ} (hcST : 0 < cST) (hT : ST76A 3 cST) :
+theorem runLargestPrime_lower_bound_of_cST (hB : BHP) (hS : Sander) {cST : ℝ} (hcST : 0 < cST)
+    (hT : ST76A 3 cST) :
     ∃ h₀ : ℕ, ∀ h : ℕ, h₀ ≤ h → ∀ x : ℕ, h < x →
       min (x : ℝ) (min 1 (min (35 / 100) (3 / 2 * cST)) * h * log h ^ ((4 : ℝ) / 3) /
-        log (log h) ^ ((1 : ℝ) / 3)) ≤ Pxh x h := by
+        log (log h) ^ ((1 : ℝ) / 3)) ≤ runLargestPrime x h := by
   obtain ⟨y₀, hy⟩ := hB
   obtain ⟨δ, hδ, kS, c₇, hc₇, C, hC, hSan⟩ := hS 1 le_rfl (1 / 2) (by norm_num)
   have ev_t : ∀ᶠ t : ℝ in atTop, 100000 ≤ t ∧ 96 * log t ≤ δ ^ 2 * t ∧
@@ -227,7 +231,7 @@ theorem Pxh_bound_const (hB : BHP) (hS : Sander) {cST : ℝ} (hcST : 0 < cST) (h
   refine ⟨h₀, fun h hh x hx => ?_⟩
   obtain ⟨⟨ht5, hδt, hexp, hlogt, hs6⟩, hhmax⟩ := hh₀ h hh
   have ht10 : 10 ≤ log (h : ℝ) ^ ((1 : ℝ) / 3) := by linarith
-  obtain ⟨hℓ, hℓ43, hs1, hlt, -⟩ := ts_facts ht10
+  obtain ⟨hℓ, hℓ43, hs1, hlt, -⟩ := cbrt_log_identities ht10
   set c := min 1 (min (35 / 100 : ℝ) (3 / 2 * cST)) with hc
   have hc1 : c ≤ 1 := min_le_left _ _
   have hc35 : c ≤ 35 / 100 := (min_le_right _ _).trans (min_le_left _ _)
@@ -255,7 +259,7 @@ theorem Pxh_bound_const (hB : BHP) (hS : Sander) {cST : ℝ} (hcST : 0 < cST) (h
           mul_le_mul hc1 (div_le_div_of_nonneg_left (by positivity) (by norm_num) hs1) hg
             (by norm_num)
       _ = h * t ^ 4 := by ring
-      _ ≤ Pxh x h := hP
+      _ ≤ runLargestPrime x h := hP
   rw [not_le] at h2
   have hxR : (h : ℝ) < x := by exact_mod_cast hx
   have hHR : (2048 : ℝ) ≤ h := by exact_mod_cast (show 2048 ≤ h by omega)
@@ -268,7 +272,7 @@ theorem Pxh_bound_const (hB : BHP) (hS : Sander) {cST : ℝ} (hcST : 0 < cST) (h
   by_cases h3 : log (log ((x - 1 : ℕ) : ℝ)) ≤ t * s ^ 2
   · have hP := range3_sharp (δ := 1 / 1000) (by omega) hx hℓ ht10 hs1 hst hlo h3
       (by norm_num) (by norm_num) (by linarith) (by linarith) (by nlinarith)
-    exact (mul_le_mul_of_nonneg_right (hc35.trans const35) hg).trans hP
+    exact (mul_le_mul_of_nonneg_right (hc35.trans rangeIII_const_ge_035) hg).trans hP
   · rw [not_le] at h3
     have hP := range4_sharp (ε := 1 / 2) hcST hT (by omega) hx hℓ (by linarith) hs1 hlt
       (by norm_num) (by nlinarith) h3.le
@@ -278,11 +282,11 @@ theorem Pxh_bound_const (hB : BHP) (hS : Sander) {cST : ℝ} (hcST : 0 < cST) (h
 
 /-- **Theorem 1.1 with the constant of §5.2** (Conclusion of §5.2): from
 `BHP`, `Sander`, `ST76`, with `c_ST = c_ST(3)` given by `ST76`, `c = min(1, 0.35, (3/2) c_ST)`. -/
-theorem Pxh_bound_paper_constant (hB : BHP) (hS : Sander) (hT : ST76) :
+theorem runLargestPrime_lower_bound_paper_constant (hB : BHP) (hS : Sander) (hT : ST76) :
     ∃ cST > (0 : ℝ), ST76A 3 cST ∧ ∃ h₀ : ℕ, ∀ h : ℕ, h₀ ≤ h → ∀ x : ℕ, h < x →
       min (x : ℝ) (min 1 (min (35 / 100) (3 / 2 * cST)) * h * log h ^ ((4 : ℝ) / 3) /
-        log (log h) ^ ((1 : ℝ) / 3)) ≤ Pxh x h := by
+        log (log h) ^ ((1 : ℝ) / 3)) ≤ runLargestPrime x h := by
   obtain ⟨cST, hcST, hT3⟩ := ST76.exists_A3 hT
-  exact ⟨cST, hcST, hT3, Pxh_bound_const hB hS hcST hT3⟩
+  exact ⟨cST, hcST, hT3, runLargestPrime_lower_bound_of_cST hB hS hcST hT3⟩
 
 end LargePrimeGaps
