@@ -2,7 +2,7 @@
 
 This repository contains the paper *Gaps between integers with a large prime factor*
 (M. Razeghi, [`paper/paper.pdf`](paper/paper.pdf)) and a complete Lean 4 / Mathlib formalization
-of its results. The Lean files prove every numbered statement of the paper, assuming only three
+of its results. The Lean files prove every result proved in the paper, assuming only three
 published theorems, which enter as explicit hypotheses.
 
 ## What the paper proves
@@ -109,21 +109,24 @@ Here `Pj j u k` is the largest prime `p` with `p ^ j` dividing one of `u, …, u
 ## How to verify
 
 Install [elan](https://github.com/leanprover/elan) (it reads the toolchain
-`leanprover/lean4:v4.36.0` from `lean-toolchain`), clone the repository, and run from its root
+`leanprover/lean4:v4.36.0` from `lean-toolchain`) and `python3` (used by the line-length check),
+clone the repository, and run from its root
 
 ```bash
 scripts/verify.sh
 ```
 
 It downloads the compiled Mathlib (`lake exe cache get`) if needed, builds the library, prints
-`#print axioms` for every theorem of the paper→Lean table below
+`#print axioms` for every theorem of [`docs/PAPER_MAP.md`](docs/PAPER_MAP.md)
 ([`scripts/check_axioms.lean`](scripts/check_axioms.lean)), compares the output with
 [`scripts/expected_axioms.txt`](scripts/expected_axioms.txt) (every theorem:
 `[propext, Classical.choice, Quot.sound]`), and rejects `sorry`, `admit`, `native_decide`,
 `implemented_by`, `axiom` declarations and lines over 100 characters. It exits with a non-zero
-status on any problem. The continuous integration workflow
-([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same script and builds the
-paper with [tectonic](https://tectonic-typesetting.github.io) (`make -C paper`).
+status on any problem; on success its last line is `== OK: all checks passed`. The first run
+fetches the dependencies into `.lake/packages` (about 7 GB on disk) and builds the library; later
+runs on a built tree take well under a minute. The continuous integration workflow
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same script and rebuilds the
+paper with [tectonic](https://tectonic-typesetting.github.io) (`make -B -C paper`).
 
 Lake prints a warning for the file that imports `Mathlib` without using the module system; it
 does not affect the result. One proof (`PB_bound`, the proof of Theorem A) raises
@@ -162,7 +165,7 @@ Dependencies are pinned in `lake-manifest.json`: Mathlib at
 ## Paper → Lean
 
 The complete table, with every numbered statement and every number of §5.3 and Remark 5.5, is
-[`docs/PAPER_MAP.md`](docs/PAPER_MAP.md); it is also Section 8 of the paper. Summary:
+[`docs/PAPER_MAP.md`](docs/PAPER_MAP.md); a summary is Section 8 of the paper. Summary:
 
 | Paper | Lean |
 |---|---|
@@ -176,31 +179,34 @@ The complete table, with every numbered statement and every number of §5.3 and 
 | Lemma 2.2(a), (b), (c) | `Chebyshev.theta_le_log4_mul_x` (Mathlib), `primeCounting_le`; `choose_ge`; `log_sf_ge` |
 | Proposition 2.3 | `proposition_2_3` |
 | Lemma 3.1 (two-sided inequality) | `lemma_3_1` |
-| Lemma 3.2 | `lemma_3_2` |
+| Lemma 3.2: `G` divides `Δ`; `Δ ≠ 0` implies `abs Δ ≥ G` | `sf_mul_sf_dvd_det_ratMat`, `det_rmat_eq`; `lemma_3_2` |
 | Theorem 3.3 | `theorem_3_3` |
 | Theorem 4.1 | `theorem_4_1` |
 | Theorems 5.1, 5.2, 5.3 | hypotheses `BHP`, `Sander`, `ST76` |
 | Theorem 5.4 (Langevin) | not formalised: alternative, not used |
 | ranges I–IV (§5.2) | `range1`, `range2`, `range3`, `range4` |
+| table of §5.2: constant 1 on ranges I, II; `(0.357 − o(1)) g` on III; `(3c_ST(3) − o(1)) g` on IV | `range12_const`; `range3_sharp`, `range3_asymp`; `range4_sharp`, `range4_asymp` |
 | table of §5.3 (0.065, 0.079, 0.100, 0.123, 0.143, 0.163, 0.175) | `table_2_5`, `table_3`, `table_4`, `table_6`, `table_10`, `table_20`, `table_30` |
 | limit 0.357… (§5.3) | `tableBound_tendsto`, `A_bounds` |
 | hypotheses of Theorem A on range III for `ℓ ≥ 23` | `theoremA_hyps_of_ell_ge_23` |
 | Langevin expression in `[0.10 g, 0.149 g]` | `langevin_range` (and `langevin_gt_148`) |
 | Remark 5.5: `l log m / J* ≤ h ℓ^{3/2}/(2 log₂ m)^{1/2}`, `≤ g/√2` | `theoremA_upper`, `theoremA_upper_switch` |
 | Remark 5.5: Langevin expression `≤ (3/18.01) g` | `langIV_le_switch` |
+| Remark 5.5: `c_ST hℓL₂/log L₂ ≤ 3 c_ST g`; full ST76 bound `(3+o(1)) c_ST g` | not formalised separately: same argument as `langIV_le_switch` |
 | Remark 5.5: crossing in `[1.8 L₂*, 2.1 L₂*]` at `ℓ = 10^4, …, 10^{30}` | `cross_1e4`, `cross_1e6`, `cross_1e10`, `cross_1e20`, `cross_1e30` |
 | Remark 5.5: limits `A α^{-1/2}`, `3α/18.01`; `α* = 1.662…`; `0.2769…`; crossing near `α* L₂*` | `dispIII_tendsto`, `langIV_tendsto`, `alphaStar_eq`, `alphaStar_bounds`, `cross_near_alphaStar` |
 | Remark 5.5: optimality of the crossing; effect of Matveev's bound | not formalised: heuristic remark |
 | Remark 5.5: "no switching point improves the order" | not formalised: deduction in the text |
 | Remark 5.6 (Jutila variant) | not formalised: heuristic remark |
-| §1.1: `f_E(k) = max(f_Sh(k), p − k)` | `fE_eq_max` |
+| Remarks 1.4, 3.4, 4.2 | not formalised: commentary |
+| §1.1: `f_E(k) = max(f_Sh(k), p − k)`, `p` the least prime `> k` | `fE_eq_max` (with `n₁ − k`), `nSeq_zero_eq` (`n₁ = p` if `p < 2(k+1)`) |
 | §1.1: `f_E(113) ≥ 14`, `f_Sh(113) ≥ 12` | `fE_113_ge`, `fSh_113_ge` |
 | §1.1: `f_Sh(113) = f_Sh(126)`, `f_E(126) = f_Sh(126)` | `fSh_113_eq_126`, `fE_126_eq_fSh` |
 | §1.1: `f_Sh(113) = 12`, `f_E(113) = 14` from `f_E(126) = 12` | `fSh_113_of_table`, `fE_113_of_table` |
 | §1.1: `p − k ≪ k^{0.525}` | not formalised (not used) |
 | §1.4: overview comparisons | not formalised: heuristic remarks |
 
-### Deviations of the Lean proofs from the paper's proofs (statements unchanged)
+### Deviations of the Lean proofs from the paper's proofs
 
 * Lemma 3.1: only the two-sided inequality is formalised, proved by induction on the number of
   nodes without Schur polynomials; the identity with `s_μ` is not used.
@@ -210,6 +216,8 @@ The complete table, with every numbered statement and every number of §5.3 and 
   obtained has `N - 1` in place of `N` in the second term.
 * Theorem A, case `λ < 1`: Proposition 2.3 with `Y = l` in place of the Sylvester–Schur theorem.
 * Lemma 2.2(c): induction on `n` in place of the integral comparison.
+* Range II (§5.2): `range2` assumes `4h³ < x²` in place of `(h−1)^{3/2} ≤ x`; the remaining `x`
+  with `x ≤ 2h^{3/2}` are covered by range I (`range1`), so the coverage argument is unchanged.
 
 ## Use of AI
 

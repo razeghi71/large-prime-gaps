@@ -252,7 +252,7 @@ improves the constant in $P(u,k)\ge(c+o(1))k\log k$ from $1$ to $2$ outside a ra
 proof rests on a two-point Padé identity $(1-z)^{2l_1-1}=P(z)-z^{l_1}Q(z)$ \cite[Lemma~1]{Ramachandra71},
 applied to pairs of primes.
 
-As we read it, (and this is our own estimate, not a statement in \cite{Ramachandra71}), the bound
+As we read it (and this is our own estimate, not a statement in \cite{Ramachandra71}), the bound
 for $I$ is below the trivial one only when
 $l_1\gtrsim\log u/(2\log k)$, i.e.\ for exponents above about half of $K=\log u/\log k$. This is
 consistent with its giving an improvement of the constant only. Theorem~\ref{thm:A}, in contrast,
@@ -301,7 +301,7 @@ in logarithms. Alternatively Langevin \cite[Thm.~3]{Langevin76}, which gives an 
 constant.
 \end{itemize}
 
-\emph{Where the exponent $4/3$ comes from.} The exponent $4/3$ comes from where two bounds cross. Heuristically, Theorem~\ref{thm:A} and
+\emph{Where the exponent $4/3$ comes from.} It is the point where two bounds cross. Heuristically, Theorem~\ref{thm:A} and
 \cite{ST76} give, respectively,
 \[
   \asymp\frac{h(\log h)^{3/2}}{(\log_2x)^{1/2}}\qquad\text{and}\qquad
@@ -503,13 +503,13 @@ and the last determinant is an integer. This is formalised in Lean (Section~\ref
 
 \begin{theorem}\label{thm:R}
 Assume
-\begin{equation}\label{eq:NV}
+\begin{equation*}\label{eq:NV}\tag{NV}
   (1+\tau)\,r_1N(N-1)^{r_1-1}\,\dmax\,\vhi^{\,N-1}<m .
-\end{equation}
+\end{equation*}
 Then $\Delta\ne0$ and
-\begin{equation}\label{eq:R}
+\begin{equation*}\label{eq:R}\tag{R}
   \sff(N-1)\,\vlo^{\,r_1(\kappa+r_0)}\ <\ 2\,\Vd(v)\,m^{r_1}\,\Pi .
-\end{equation}
+\end{equation*}
 \end{theorem}
 
 \begin{proof}
@@ -598,7 +598,7 @@ $|\Delta|\ge(1-\rho)m^{r_1}|D_0|>0$.
 Cancelling $G$ gives \eqref{eq:R}.
 \end{proof}
 
-\begin{remark}
+\begin{remark}\label{rem:Zinfo}
 The trivial bound for distinct integers is $\Vd(v)\ge\sff(N-1)$. So \eqref{eq:R} carries
 information exactly when $Z:=\vlo^{\,r_1(\kappa+r_0)}/(2m^{r_1}\Pi)>1$, and then it forces
 $\Vd(v)>\sff(N-1)Z$. The proof uses that the $v_i$ are \emph{integers} twice: in
@@ -612,9 +612,9 @@ We return to the block $B=(m-l,m]$ of Section~\ref{sec:prelim}.
 \begin{theorem}\label{thm:R2}
 Let $Y\ge l$ and $\kappa\ge2$, and let $r_0,r_1\ge1$ be integers with $r_1\le\kappa$. Put
 $N=r_0+r_1$ and assume
-\begin{equation}\label{eq:NVstar}
+\begin{equation*}\label{eq:NVstar}\tag{NV$^*$}
   (1+e^{r_0})\,r_1N(N-1)^{r_1-1}(l-1)\,Y^{N-1}<m .
-\end{equation}
+\end{equation*}
 Let
 \[
   Z_\kappa=\frac{l^{\,r_1(\kappa+r_0)}}{2m^{r_1}\Pi},\qquad
@@ -742,7 +742,7 @@ $\sqrt{2K^2\Lambda+4}\le K\sqrt{2\Lambda}+2$ and $\log l\ge1$. Adding $1$ for th
 $J^*\le6+K(4\beta+1/\log l+(2\Lambda/\log l)^{1/2})$.
 \end{proof}
 
-\begin{remark}
+\begin{remark}\label{rem:Jlarge}
 The case $J^*\ge K-1$ is not vacuous. The sum in Proposition~\ref{prop:mass} is then empty,
 and the bound is then $\ll l\log l$, of elementary size.
 \end{remark}
@@ -1022,7 +1022,8 @@ mathematics. The following points deserve attention:
 Besides the AI-assisted line-by-line checks, the inequalities \eqref{eq:NV} and
 \eqref{eq:R} were tested in exact arithmetic on more than $6\cdot10^4$ random and structured
 instances (CRT blocks, consecutive integers), and separately on about $5\cdot10^5$ node sets
-taken from actual blocks with small parameters, with no violation. Sections~\ref{sec:prelim}--\ref{sec:count}
+taken from actual blocks with small parameters, with no violation. These tests are not part of
+the proof, and their scripts are not included in the repository. Sections~\ref{sec:prelim}--\ref{sec:count}
 are formalised in Lean (Section~\ref{sec:lean}).
 \item \emph{Range IV.} Theorem~\ref{thm:ST76} is refereed. We read its statement but not its proof,
 nor the linear-form estimate of Shorey \cite{Shorey76} on which it rests. Only the explicit
@@ -1061,9 +1062,9 @@ proof of absence. We claim no priority.
 \section{Formal verification}\label{sec:lean}
 
 \subsection{Repository and one-command check}
-The Lean~4 formalisation will be published at
-\url{https://github.com/razeghi71/large-prime-gaps} (to be published); it uses Lean~4.36.0 and
-Mathlib. All names below are in the namespace \texttt{LargePrimeGaps}; the headline statements
+The Lean~4 formalisation uses Lean~4.36.0 and Mathlib. It is available at
+\url{https://github.com/razeghi71/large-prime-gaps}.
+All names below are in the namespace \texttt{LargePrimeGaps}; the headline statements
 are restated, under the numbering of this paper, in \texttt{LargePrimeGaps/Main.lean}. From the
 root of the repository, the single command
 \begin{center}
@@ -1106,11 +1107,17 @@ Lemma~\ref{lem:elem}(a), (b), (c) & \texttt{Chebyshev.theta\_le\_log4\_mul\_x} (
 \texttt{primeCounting\_le}; \texttt{choose\_ge}; \texttt{log\_sf\_ge}\\
 Proposition~\ref{prop:mass} & \texttt{proposition\_2\_3}\\
 Lemma~\ref{lem:schur} (two-sided inequality only) & \texttt{lemma\_3\_1}\\
-Lemma~\ref{lem:integral} & \texttt{lemma\_3\_2}\\
+Lemma~\ref{lem:integral}: $G\mid\Delta$ & \texttt{sf\_mul\_sf\_dvd\_det\_ratMat},
+\texttt{det\_rmat\_eq}\\
+Lemma~\ref{lem:integral}: $\Delta\ne0\Rightarrow|\Delta|\ge G$ & \texttt{lemma\_3\_2}\\
 Theorem~\ref{thm:R} & \texttt{theorem\_3\_3}\\
 Theorem~\ref{thm:R2} & \texttt{theorem\_4\_1}\\
 ranges I--IV of Section~\ref{sec:F} & \texttt{range1}, \dots, \texttt{range4}\\
-$\fE(k)=\max(\fSh(k),p-k)$ & \texttt{fE\_eq\_max}\\
+table of Section~\ref{sec:F}: constant $1$ on ranges I, II; $(0.357-o(1))\,g$ on III;
+$(3c_{\mathrm{ST}}(3)-o(1))\,g$ on IV & \texttt{range12\_const}; \texttt{range3\_sharp},
+\texttt{range3\_asymp}; \texttt{range4\_sharp}, \texttt{range4\_asymp}\\
+$\fE(k)=\max(\fSh(k),p-k)$, $p$ the least prime $>k$ & \texttt{fE\_eq\_max} (with $n_1-k$),
+\texttt{nSeq\_zero\_eq} ($n_1=p$ if $p<2(k+1)$)\\
 $\fE(113)\ge14$, $\fSh(113)\ge12$ & \texttt{fE\_113\_ge}, \texttt{fSh\_113\_ge}\\
 $\fSh(113)=\fSh(126)$, $\fE(126)=\fSh(126)$ & \texttt{fSh\_113\_eq\_126}, \texttt{fE\_126\_eq\_fSh}\\
 $\fSh(113)=12$, $\fE(113)=14$ from $\fE(126)=12$ & \texttt{fSh\_113\_of\_table},
@@ -1120,7 +1127,7 @@ table of Section~\ref{sec:numbers} & \texttt{table\_2\_5}, \texttt{table\_3}, \t
 limit $0.357\ldots$ & \texttt{tableBound\_tendsto}, \texttt{A\_bounds}\\
 hypotheses of Theorem~\ref{thm:A} on range III for $\ell\ge23$ &
 \texttt{theoremA\_hyps\_of\_ell\_ge\_23}\\
-Langevin expression in $[0.10\,g,0.149\,g]$ & \texttt{langevin\_range}\\
+Langevin expression in $[0.10\,g,0.149\,g]$ & \texttt{langevin\_range}, \texttt{langevin\_gt\_148}\\
 Remark~\ref{rem:limit}: bounds $h\ell^{3/2}/(2\log_2m)^{1/2}$ and $g/\sqrt2$ &
 \texttt{theoremA\_upper}, \texttt{theoremA\_upper\_switch}\\
 Remark~\ref{rem:limit}: Langevin expression $\le(3/18.01)\,g$ & \texttt{langIV\_le\_switch}\\
@@ -1135,13 +1142,19 @@ Remark~\ref{rem:limit}: limits, $\alpha^*$, crossing near $\alpha^*L_2^*$ &
 In Lean the inequality of Lemma~\ref{lem:schur} is proved by induction on the number of nodes,
 without Schur polynomials; the identity with $s_\mu$ is not formalised and not used. In the case
 $\lambda<1$ of Theorem~\ref{thm:A} the Lean proof uses Proposition~\ref{prop:mass} with $Y=l$
-instead of the Sylvester--Schur theorem. The functions $\fSh$, $\fE$ take values in
+instead of the Sylvester--Schur theorem. The Lean statement of range II assumes $4h^3<x^2$
+instead of $(h-1)^{3/2}\le x$; the remaining $x\le2h^{3/2}$ lie in range I, so the coverage
+argument is unchanged. The functions $\fSh$, $\fE$ take values in
 $\mathbb N\cup\{\infty\}$, so finiteness is part of Corollary~\ref{cor:F}(a) in Lean.
 
 \emph{Not formalised:} the statements marked as heuristic (the comparisons in
 Section~\ref{sec:overview}, the optimality of the crossing and the effect of Matveev's bound in
 Remark~\ref{rem:limit}); the deduction ``no choice of switching point improves the order'' in
-Remark~\ref{rem:limit}, which is argued in the text; the bound $p-k\ll k^{0.525}$ (not used); and
+Remark~\ref{rem:limit}, which is argued in the text; the bound
+$c_{\mathrm{ST}}h\ell L_2/\log L_2\le3c_{\mathrm{ST}}\,g$ and the full bound
+$(3+o(1))c_{\mathrm{ST}}\,g$ in Remark~\ref{rem:limit}, which follow by the argument of
+\texttt{langIV\_le\_switch}; the commentary of Remarks~\ref{rem:predecessors}, \ref{rem:Zinfo}
+and~\ref{rem:Jlarge}; Theorem~\ref{thm:Langevin}; the bound $p-k\ll k^{0.525}$ (not used); and
 the alternatives that are not used (Jutila in range II, Langevin with Rosser in range IV,
 Remark~\ref{rem:variant}).
 
@@ -1248,7 +1261,7 @@ R.~A.~Rankin, \emph{The difference between consecutive prime numbers}, J. London
 
 \bibitem{Rosser39}
 J.~B.~Rosser, \emph{The $n$-th prime is greater than $n\log n$}, Proc.\ London Math.\ Soc.\ (2) 45
-(1938), 21--44.
+(1939), 21--44.
 
 \bibitem{Sander94}
 J.~W.~Sander, \emph{On numbers with a large prime power factor}, Acta Math.\ Hungar.\ 63 (1994),

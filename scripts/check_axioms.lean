@@ -23,6 +23,8 @@ Every line of the output must read
 #print axioms LargePrimeGaps.proposition_2_3
 #print axioms LargePrimeGaps.lemma_3_1
 #print axioms LargePrimeGaps.lemma_3_2
+#print axioms LargePrimeGaps.sf_mul_sf_dvd_det_ratMat
+#print axioms LargePrimeGaps.det_rmat_eq
 #print axioms LargePrimeGaps.theorem_3_3
 #print axioms LargePrimeGaps.theorem_4_1
 #print axioms LargePrimeGaps.Pk_iff
@@ -34,6 +36,11 @@ Every line of the output must read
 #print axioms LargePrimeGaps.range2
 #print axioms LargePrimeGaps.range3
 #print axioms LargePrimeGaps.range4
+#print axioms LargePrimeGaps.range12_const
+#print axioms LargePrimeGaps.range3_sharp
+#print axioms LargePrimeGaps.range4_sharp
+#print axioms LargePrimeGaps.range3_asymp
+#print axioms LargePrimeGaps.range4_asymp
 #print axioms LargePrimeGaps.table_2_5
 #print axioms LargePrimeGaps.table_3
 #print axioms LargePrimeGaps.table_4
@@ -60,6 +67,7 @@ Every line of the output must read
 #print axioms LargePrimeGaps.alphaStar_bounds
 #print axioms LargePrimeGaps.cross_near_alphaStar
 #print axioms LargePrimeGaps.fE_eq_max
+#print axioms LargePrimeGaps.nSeq_zero_eq
 #print axioms LargePrimeGaps.fE_113_ge
 #print axioms LargePrimeGaps.fSh_113_ge
 #print axioms LargePrimeGaps.fSh_113_eq_126

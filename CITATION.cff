@@ -15,6 +15,7 @@ authors:
   - family-names: Razeghi
     given-names: Mohammad
     email: razeghi71@gmail.com
+    orcid: "https://orcid.org/0009-0005-1046-1155"
 repository-code: "https://github.com/razeghi71/large-prime-gaps"
 version: 1.0.0
 license: Apache-2.0
@@ -27,10 +28,11 @@ keywords:
   - binomial coefficients
 preferred-citation:
   type: article
-  title: "Gaps between integers with a large prime factor"
+  title: "Gaps between integers with a large prime factor: an improvement of a bound of Shorey (1974)"
   authors:
     - family-names: Razeghi
       given-names: Mohammad
+      orcid: "https://orcid.org/0009-0005-1046-1155"
   year: 2026
   status: preprint
 references:

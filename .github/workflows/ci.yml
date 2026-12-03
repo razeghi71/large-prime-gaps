@@ -26,4 +26,4 @@ jobs:
         uses: wtfjoke/setup-tectonic@v3
 
       - name: Build the paper
-        run: make -C paper
+        run: make -B -C paper

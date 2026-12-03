@@ -28,7 +28,7 @@ The proof follows the paper, using Lemma 3.1 (`schur_bound`) and Lemma 3.2
   (`exp_compl_le`) (`pert_bound`, Steps 2–4). The sum over sets is evaluated exactly as
   `(1 + w) ^ r₁ - 1 ≤ e^z - 1`, which gives the paper's bound `τ (e^z - 1)`; non-vanishing uses
   `e^{-z} ≥ 1 - z`;
-* the upper bound (3.3) for `D₀` uses `w_i = 1 / v_i` and the reflected exponent set
+* the upper bound (2) for `D₀` uses `w_i = 1 / v_i` and the reflected exponent set
   (`U_upper`).
 -/
 
@@ -235,7 +235,7 @@ theorem pert_bound {r0 r1 κ : ℕ} (hr1 : 1 ≤ r1) (hκ : r1 ≤ κ)
         simp only [one_pow, mul_one, card_blk2] at h
         rw [h, add_comm]
 
-/-- The upper bound (3.3) for the main term, through `w_i = 1 / v_i` and the reflected exponent
+/-- The upper bound (2) for the main term, through `w_i = 1 / v_i` and the reflected exponent
 set `F = (κ + r₀ - 1) - E₀`, in the form
 `|D| ∏ v_i ^ (N - 1) ≤ ∏ v_i ^ (κ + r₀ - 1) · σ₀ v_lo ^ (-r₁ (κ - r₁)) V(v)`. -/
 theorem U_upper {r0 r1 κ : ℕ} (hr0 : 1 ≤ r0) (hr1 : 1 ≤ r1) (hκ : r1 ≤ κ)

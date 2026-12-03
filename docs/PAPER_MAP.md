@@ -51,10 +51,15 @@ They are hypotheses of the theorems that use them, never axioms.
 | Lemma 2.2(c) | `log_sf_ge` | `Section2/Elementary.lean` |
 | Proposition 2.3 | `proposition_2_3` | `Main.lean` (proof `Section2/Mass.lean`) |
 | Lemma 3.1 (two-sided inequality only) | `lemma_3_1` | `Main.lean` (proof `Section3/Lemma31.lean`) |
-| Lemma 3.2 | `lemma_3_2` | `Main.lean` (proof `Section3/Integrality.lean`) |
+| Lemma 3.2: `G` divides `Δ` | `sf_mul_sf_dvd_det_ratMat`, `det_rmat_eq` | `Section3/Integrality.lean` |
+| Lemma 3.2: `Δ ≠ 0` implies `abs Δ ≥ G` | `lemma_3_2` | `Main.lean` (proof `Section3/Integrality.lean`) |
 | Theorem 3.3 | `theorem_3_3` | `Main.lean` (proof `Section3/Theorem33.lean`) |
 | Theorem 4.1 | `theorem_4_1` | `Main.lean` (proof `Section4/Theorem41.lean`) |
-| §5.2 ranges I–IV | `range1`, `range2`, `range3`, `range4` | `Section5/Ranges.lean` |
+| §5.2 ranges I–IV (coverage, some constant) | `range1`, `range2`, `range3`, `range4` | `Section5/Ranges.lean` |
+| §5.2 table: ranges I, II with constant 1 | `range12_const` | `Section5/PaperConstant.lean` |
+| §5.2 table: range III, `≥ (0.357 − o(1)) g` | `range3_sharp`, `range3_asymp` | `Section5/Ranges.lean`, `Section5/PaperConstant.lean` |
+| §5.2 table: range IV, `≥ (3c_ST(3) − o(1)) g` | `range4_sharp`, `range4_asymp` | `Section5/Ranges.lean`, `Section5/PaperConstant.lean` |
+| Remarks 1.4, 3.4, 4.2 | not formalised: commentary | — |
 
 ## §5.3 Explicit values (`Section5/ExplicitValues.lean`, `Section5/Hypotheses23.lean`)
 
@@ -93,7 +98,7 @@ They are hypotheses of the theorems that use them, never axioms.
 | paper | Lean |
 |---|---|
 | Remark 5.6 (Jutila variant, `f(k) ≪ k/(log k)^{5/4}`) | not formalised: heuristic remark |
-| `f_E(k) = max(f_Sh(k), p − k)` | `fE_eq_max` (`Intro.lean`) |
+| `f_E(k) = max(f_Sh(k), p − k)`, `p` the least prime `> k` | `fE_eq_max` (with `n₁ − k`), `nSeq_zero_eq` (`n₁ = p` if `p < 2(k+1)`) (`Intro.lean`) |
 | `f_E(113) ≥ 14` | `fE_113_ge` |
 | `f_Sh(113) ≥ 12` | `fSh_113_ge` |
 | `f_Sh(113) = f_Sh(126)` | `fSh_113_eq_126` |
